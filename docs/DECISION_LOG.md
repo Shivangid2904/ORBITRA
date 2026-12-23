@@ -32,6 +32,7 @@ Authoritative record of project decisions. **Any change to the dataset, model, b
 | 22 | Ground-truth discipline | Predictions for selection; ground truth for final scoring and Oracle only |
 | 23 | Encoded sizes | Actual encoded file sizes with consistent encoding settings; never assumed |
 | 24 | Mission-priority variant | Separate experiment only (`Rᵢ = (Âᵢ × Vᵢ) / Bᵢ`); not a primary strategy since V=1 makes it identical |
+| 25 | MobileNetV3 4-channel adaptation (O9, approved 2026-12-23) | Replace encoder first conv 3→4 channels; copy pretrained RGB weights into B02/B03/B04 channels; **zero-initialise B08/NIR channel**; preserve all other pretrained weights. Option A + zero-init. Adapter (4→3) rejected: compresses NIR into 3 channels, weakening the spectral info the 4-band input was chosen for. Architectural decision — **not** experimentally proven superior; ablation vs alternatives deferred to Stage 2 |
 
 ---
 
@@ -49,7 +50,7 @@ The following remain unresolved. They must be decided explicitly — recorded he
 | O6 | Definition of "useful pixels" per class combination | Which predicted classes count as useful (e.g., Clear only vs Clear+Thin Cloud) — fix in config before Stage 3 |
 | O7 | Project licence | TBD before public release |
 | O8 | Observation collection size / sampling strategy for simulation | Pending dataset engineering |
-| O9 | MobileNetV3 encoder adaptation to 4-channel input (B02,B03,B04,B08) | Open — options analysed in EXP-A4 notes: (A) replace first conv 3→4 ch (simplest, loses pretrained first-layer weights), (B) derived 4th-channel init preserving pretrained weights (heuristic), (C) 4→3 ch adapter conv before encoder (keeps encoder fully pretrained-compatible, adds params). Decide at Stage-2 model implementation; requires approval |
+| O9 | MobileNetV3 encoder adaptation to 4-channel input (B02,B03,B04,B08) | **Resolved 2026-12-23** → confirmed decision 25 (Option A + zero-init 4th channel). Implemented in `src/models/unet_mobilenetv3.py` |
 
 ---
 

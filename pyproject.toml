@@ -22,6 +22,7 @@ dev = [
     # Task 1.8/1.9 feasibility stack — CPU wheels.
     # Install torch via: pip install torch --index-url https://download.pytorch.org/whl/cpu
     "torch>=2.14,<2.15",
+    "torchvision>=0.29,<0.30",
     "onnx>=1.23,<2",
     "onnxruntime>=1.23,<2",
 ]

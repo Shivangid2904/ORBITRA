@@ -78,7 +78,7 @@ flowchart TB
 
 | Component | Responsibility |
 |---|---|
-| `src/models/` | U-Net + MobileNetV3 definition; ONNX export |
+| `src/models/` | U-Net + MobileNetV3 definition (**implemented**: `unet_mobilenetv3.py`, 4-ch stem per decision 25, untrained); ONNX export |
 | `src/training/` | FP32 training loop, losses, MLflow logging |
 | `src/baselines/` | Brightness-threshold and s2cloudless predictors producing class fractions |
 | `src/optimization/` | ONNX INT8 quantisation; size/latency/RAM benchmarking |
