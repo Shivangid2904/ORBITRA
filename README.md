@@ -39,7 +39,7 @@ ORBITRA extends this idea from *binary onboard filtering* to a **triage problem*
 - **Classical baselines** for honest comparison: brightness thresholding and [s2cloudless](https://github.com/sentinel-hub/sentinel2-cloud-detector).
 - **Bandwidth-constrained downlink simulator** using real encoded file sizes — never assumed sizes.
 - **Six prioritisation strategies** compared under identical conditions, including an Oracle upper bound.
-- **Planned** "ORBITRA Mission Console": a FastAPI + Streamlit dashboard for mission overview, image exploration, model benchmarks, downlink simulation and strategy comparison.
+- **Planned** "ORBITRA Mission Console": a FastAPI backend with a React + TypeScript + Vite frontend for mission overview, image exploration, model benchmarks, downlink simulation and strategy comparison.
 
 > ⚠️ **Nothing in this repository is implemented yet.** See [Current project status](#current-project-status).
 
@@ -91,7 +91,7 @@ flowchart LR
 | Cloud baseline | [s2cloudless](https://github.com/sentinel-hub/sentinel2-cloud-detector) |
 | Experiment tracking | MLflow |
 | Optimisation | ONNX export + [ONNX Runtime](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html) INT8 quantization |
-| Backend / Frontend | FastAPI / Streamlit + Plotly |
+| Backend / Frontend | FastAPI + Pydantic / React + TypeScript + Vite + Plotly |
 | Testing | Pytest |
 | Packaging | Docker |
 | GPU training | Google Colab / Kaggle |
@@ -132,9 +132,8 @@ ORBITRA/
 │   ├── triage/       # Observation queue and prioritisation strategies
 │   ├── evaluation/   # Segmentation metrics and downlink evaluation
 │   └── api/          # FastAPI backend endpoints
-├── frontend/
-│   ├── app.py         # Streamlit entry point for the Mission Console
-│   └── pages/         # Mission Overview, Image Explorer, Model Benchmark,
+├── frontend/          # React + TypeScript + Vite app (Mission Console)
+│   └── src/pages/     # Mission Overview, Image Explorer, Model Benchmark,
 │                      # Downlink Simulator, Strategy Comparison, Research Results
 ├── experiments/      # Experiment configs, runs, and result artifacts
 ├── tests/            # Pytest suite
@@ -184,6 +183,19 @@ A professional, aerospace-inspired research dashboard (planned, not implemented)
 6. **Research Results** — aggregated metrics and gap-to-Oracle analysis
 
 Visual direction: deep black/navy background, restrained electric-blue accents, clean technical typography, interactive Plotly charts, satellite imagery with segmentation overlays.
+
+---
+
+## Documentation
+
+The `docs/` directory contains the authoritative project specification:
+
+- [Project Master Plan](docs/PROJECT_MASTER_PLAN.md) — source of truth: scope, objectives, deliverables
+- [Research Methodology](docs/RESEARCH_METHODOLOGY.md) — dataset, models, baselines, simulation and evaluation protocol
+- [System Architecture](docs/SYSTEM_ARCHITECTURE.md) — components, data flow and planned API
+- [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md) — four-stage, ten-week plan
+- [Experiment Tracker](docs/EXPERIMENT_TRACKER.md) — experiment log template and planned experiments
+- [Decision Log](docs/DECISION_LOG.md) — confirmed and open decisions, change control
 
 ---
 
