@@ -130,6 +130,14 @@ Scale factor 0.0001 applies to all bands except B10, whose scale factor is liste
 - `data/raw/` and `data/processed/` are git-ignored; only small `data/samples/` examples may be committed.
 - Loader must: select `label_type == high` samples, assert label values ∈ {0,1,2,3}, apply per-record `radio_add_offset`, respect official splits, and mask zero-padded borders.
 
+### 13.1 Reader implementation status (Task 1.3)
+
+- **Reader:** `taco-eo` 0.17.0 from PyPI — prebuilt wheels include the native reader, so **no C++23/CMake/Ninja/libcurl/OpenSSL build is required** on Windows or Linux. (The source-build route `pip install -e "taco/python[ml]"` from the TACO repo requires those system tools and is only needed for unreleased features.)
+- **Wrapper:** `src/data/taco_dataset.py` — `TacoCloudDataset` exposes `sources`, `structure`, `metadata()`, `split_column()`, `splits()` and `sample_locations()` over `taco.open_dataset`, with `DatasetAccessError` handling for missing/invalid sources.
+- **Config:** `configs/dataset.yaml` records the HF identifier, expected structural leaves (`s2`, `cloud`) and split/class definitions; `source` is `null` until a local/cloud snapshot exists.
+- **Verification:** `tests/test_taco_dataset.py` builds a synthetic TACO fixture with `taco.open_writer` and verifies open/metadata/split/error paths — **4 tests pass**. Real CloudSEN12+ validation is deferred to Task 1.4+ on cloud compute.
+- **Note:** `taco.ml.Dataset`/`plot_sample` from the HF card exist only on the TACO repo's main branch (`[ml]` extra), not in the released `taco-eo` wheel; ORBITRA uses the stable `taco.open_dataset`/`taco.read` API instead.
+
 ## 14. Authoritative references
 
 - Aybar, C., et al. *CloudSEN12+: The largest dataset of expert-labeled pixels for cloud and cloud shadow detection in Sentinel-2.* Data in Brief 56:110852, 2024. DOI: 10.1016/j.dib.2024.110852

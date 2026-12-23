@@ -1,0 +1,23 @@
+# ORBITRA dataset configuration (Task 1.3 — access only)
+#
+# The CloudSEN12+ L1C expert-labelled subset is distributed in TACO format.
+# It is NOT committed to this repository. Point `source` at a local
+# snapshot (e.g. huggingface_hub.snapshot_download output) or a URI.
+
+dataset:
+  name: cloudsen12plus-l1c-high
+  hf_id: isp-uv-es/cloudsen12plus-l1c-high-taco
+  source: null          # e.g. "data/raw/cloudsen12plus-l1c-high" or "https://..."
+  cache_dir: "~/.cache/orbitra"
+
+  # Structural leaves expected in the TACO contract (from dataset card).
+  # Verified names to be confirmed during Task 1.4 inspection.
+  image_leaf: "s2"
+  label_leaf: "cloud"
+
+  splits: [train, validation, test]
+  label_classes:
+    0: Clear
+    1: Thick Cloud
+    2: Thin Cloud
+    3: Cloud Shadow

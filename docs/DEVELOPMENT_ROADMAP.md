@@ -115,4 +115,4 @@ flowchart LR
     S3 --> S4["Stage 4 · Weeks 9–10<br/>Product & Demo"]
 ```
 
-**Current status:** Stage 1 in progress — Tasks 1.1 (environment) and 1.2 (dataset documentation & verification, see `docs/DATASET_DOCUMENTATION.md`) completed; no ML dependencies installed and no dataset downloaded yet. Next: Task 1.3 TACO reader setup.
+**Current status:** Stage 1 in progress — Tasks 1.1 (environment), 1.2 (dataset documentation, `docs/DATASET_DOCUMENTATION.md`) and 1.3 (TACO reader: `taco-eo` 0.17.0 + `src/data/taco_dataset.py`, verified on synthetic fixture) completed; real dataset not yet downloaded. Next: Task 1.4 dataset inspection.
