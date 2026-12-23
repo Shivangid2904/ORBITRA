@@ -33,6 +33,8 @@ Authoritative record of project decisions. **Any change to the dataset, model, b
 | 23 | Encoded sizes | Actual encoded file sizes with consistent encoding settings; never assumed |
 | 24 | Mission-priority variant | Separate experiment only (`Rᵢ = (Âᵢ × Vᵢ) / Bᵢ`); not a primary strategy since V=1 makes it identical |
 | 25 | MobileNetV3 4-channel adaptation (O9, approved 2026-12-23) | Replace encoder first conv 3→4 channels; copy pretrained RGB weights into B02/B03/B04 channels; **zero-initialise B08/NIR channel**; preserve all other pretrained weights. Option A + zero-init. Adapter (4→3) rejected: compresses NIR into 3 channels, weakening the spectral info the 4-band input was chosen for. Architectural decision — **not** experimentally proven superior; ablation vs alternatives deferred to Stage 2 |
+| 26 | Normalisation statistics (O5, approved for Task 2.2) | Global per-channel mean/std over **valid pixels only** (padding + nodata excluded) from the **train split only**, channels B02/B03/B04/B08 in that order; float64 sum/sumsq accumulation. Full train split, or fixed deterministic subset of first 1,000 catalog-ordered entries if impractical. Saved to `configs/normalization.json` with method metadata. Per-image or patch-level stats rejected: they would erase the radiometric/cloud signal the model needs |
+| 27 | 2048×2048 sample handling (approved for Task 2.2) | Random 512×512 crops inside the valid (unpadded) region during training — never resize. Identical crop coordinates for image and mask. Validation/test use a deterministic centre crop of the valid region. Crops outside the valid extent are impossible by construction, so every training crop contains valid pixels |
 
 ---
 
@@ -46,7 +48,7 @@ The following remain unresolved. They must be decided explicitly — recorded he
 | O2 | Exact API request/response schemas (Pydantic models) | Endpoint list agreed; field-level schemas pending |
 | O3 | Final model hyperparameters (learning rate, epochs, loss weighting) | Pending Stage-2 experimentation |
 | O4 | Final training hardware (Colab vs Kaggle, GPU tier) | Either acceptable; choose at Stage-2 start |
-| O5 | Dataset-specific preprocessing details | Partially resolved (Tasks 1.4–1.7): band indices/order, DN→reflectance ×10⁻⁴ scaling, common 10 m grid, structural padding detection (bottom+right zero borders) and ignore-index masking implemented in `src/data/preprocessing.py`. Still open: normalisation constants per method, patch extraction strategy for model input sizes |
+| O5 | Dataset-specific preprocessing details | **Resolved 2026-12-24** → decisions 26 (normalisation) + 27 (2048² crops). Remaining open part: normalisation constants for the other methods (brightness/s2cloudless) — only needed if those baselines are trained |
 | O6 | Definition of "useful pixels" per class combination | Which predicted classes count as useful (e.g., Clear only vs Clear+Thin Cloud) — fix in config before Stage 3 |
 | O7 | Project licence | TBD before public release |
 | O8 | Observation collection size / sampling strategy for simulation | Pending dataset engineering |

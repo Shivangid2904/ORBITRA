@@ -25,6 +25,9 @@ dev = [
     "torchvision>=0.29,<0.30",
     "onnx>=1.23,<2",
     "onnxruntime>=1.23,<2",
+    # Task 2.2 training stack
+    "pyyaml>=6.0",
+    "mlflow>=3.0,<4",
 ]
 
 [tool.setuptools.packages.find]

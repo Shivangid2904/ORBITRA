@@ -71,7 +71,7 @@ flowchart TB
 
 | Component | Responsibility |
 |---|---|
-| `src/data/` | Load CloudSEN12+ via TACO, extract required bands per model, normalise, generate 256×256 patches, preserve official splits |
+| `src/data/` | Load CloudSEN12+ via TACO catalog (`cloudsen12_dataset.py`, hf range-reads or local snapshot), `prepare_*` band extraction/normalisation, padding + ignore-index masking, approved geometric augmentation (`augment.py`), preserve official splits |
 | Encoded-image generation | Produce the canonical observation payload with **consistent encoding settings**; record actual byte sizes |
 
 ### 2.2 Research / ML pipeline
@@ -79,7 +79,7 @@ flowchart TB
 | Component | Responsibility |
 |---|---|
 | `src/models/` | U-Net + MobileNetV3 definition (**implemented**: `unet_mobilenetv3.py`, 4-ch stem per decision 25, untrained); ONNX export |
-| `src/training/` | FP32 training loop, losses, MLflow logging |
+| `src/training/` | FP32 training loop (`train.py` + `configs/train.yaml`), CE+soft-Dice loss with ignore-index 255, discriminative encoder/decoder LRs, early stopping on val mIoU, best/last checkpoints, resume, MLflow logging (`orbitra-seg-fp32`) |
 | `src/baselines/` | Brightness-threshold and s2cloudless predictors producing class fractions |
 | `src/optimization/` | ONNX INT8 quantisation; size/latency/RAM benchmarking |
 | Inference adapters | Uniform interface so FP32, INT8, brightness and s2cloudless outputs feed the same observation schema |

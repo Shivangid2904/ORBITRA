@@ -1,0 +1,56 @@
+{
+  "dataset": "isp-uv-es/cloudsen12plus-l1c-high-taco",
+  "split": "train",
+  "channels": [
+    "B02",
+    "B03",
+    "B04",
+    "B08"
+  ],
+  "band_indices": [
+    1,
+    2,
+    3,
+    7
+  ],
+  "mean": [
+    0.2050119500679515,
+    0.20554592669732746,
+    0.2329434360719419,
+    0.30139656250510627
+  ],
+  "std": [
+    0.14014374926495182,
+    0.13861095263423892,
+    0.16190741446294224,
+    0.15073558557056635
+  ],
+  "pixel_count": [
+    259081000,
+    259081000,
+    259081000,
+    259081000
+  ],
+  "samples_used": 1000,
+  "samples_skipped": 0,
+  "max_samples_requested": 1000,
+  "subset_info": {
+    "selection": "first 1,000 entries of train split in deterministic catalog order (sorted by input.source_file, sample_id)",
+    "shards": [
+      {
+        "skip": 0,
+        "max_samples": 500,
+        "samples_used": 500,
+        "samples_skipped": 0
+      },
+      {
+        "skip": 500,
+        "max_samples": 500,
+        "samples_used": 500,
+        "samples_skipped": 0
+      }
+    ]
+  },
+  "status": "complete",
+  "method": "global per-channel mean/std over valid pixels only (padding + nodata excluded); float64 sum/sumsq accumulation combined exactly from two disjoint 500-sample shards; first-N deterministic subset"
+}

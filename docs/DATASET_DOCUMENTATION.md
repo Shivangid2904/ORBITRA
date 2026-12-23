@@ -247,6 +247,16 @@ One real sample (`train-cloudy`, 512², all four classes) was fetched via range 
 
 **Prototype measurements** (tiny model, not final performance): ORT CPU latency ≈5.7 ms @64², ≈53 ms @256² (20 runs, batch 1); process peak working set ≈966 MB (includes torch+ORT).
 
+### 13.7 Training loader and normalisation (Task 2.2 — implemented)
+
+**Loader:** `src/data/cloudsen12_dataset.py` — a torch `Dataset` over the `.tacocat` catalog (direct parquet join; does not use `taco.open_dataset`). Two payload sources: `source="hf"` HTTP range reads (default, no bulk download) and `source="local"` against a TACO snapshot directory. Official splits preserved (train 9,175 / validation 612 / test 1,060); the test split is never loaded for training or selection.
+
+**Crops (decision 27):** 512² samples returned whole; 2048² samples yield random 512² crops inside the valid (unpadded) region for training and a deterministic centre crop for validation/test. Image and mask share crop coordinates.
+
+**Normalisation (decision 26):** `scripts/compute_normalization.py` accumulates per-channel sum/sumsq over valid pixels only (padding + nodata excluded) from the train split, channels B02/B03/B04/B08; output `configs/normalization.json` records mean, std, channel names, dataset id, split, sample counts and method. Approved fallback: first 1,000 deterministic catalog-ordered entries if the full split is impractical.
+
+**Augmentation:** `src/data/augment.py` — NumPy horizontal/vertical flips and k·90° rotations applied identically to image and mask; class ids and ignore-index 255 preserved (no interpolation).
+
 ## 14. Authoritative references
 
 - Aybar, C., et al. *CloudSEN12+: The largest dataset of expert-labeled pixels for cloud and cloud shadow detection in Sentinel-2.* Data in Brief 56:110852, 2024. DOI: 10.1016/j.dib.2024.110852
