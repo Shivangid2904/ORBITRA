@@ -100,13 +100,30 @@ flowchart LR
 
 ## Installation
 
-> **Planned — not yet implemented.** The environment and dataset pipeline are the first milestone.
+> **Environment scaffold only** — the dataset pipeline and ML stack are not yet implemented; heavy dependencies are added at later stages.
 
 ```bash
 git clone https://github.com/Shivangid2904/ORBITRA.git
 cd ORBITRA
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+python -m venv .venv
+```
+
+Activate the environment:
+
+```powershell
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+```bash
+# Linux / macOS
+source .venv/bin/activate
+```
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
 ```
 
 Dataset access requires cloning the TACO reader and pulling the CloudSEN12+ release — see the collapsed methodology appendix at the bottom of this file.
@@ -139,7 +156,7 @@ ORBITRA/
 ├── tests/            # Pytest suite
 ├── reports/          # Figures, tables, and write-ups from experiments
 ├── Dockerfile
-├── requirements.txt
+├── pyproject.toml
 ├── .gitignore
 └── README.md
 ```

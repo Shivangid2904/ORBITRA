@@ -221,3 +221,37 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- ORBITRA project ---
+# Local data (raw downloads, processed patches, caches)
+data/raw/
+data/processed/
+data/*.tif
+data/*.png
+
+# Model checkpoints and exported models
+checkpoints/
+*.pt
+*.pth
+*.onnx
+*.onnx.data
+*.ckpt
+
+# Experiment tracking & outputs
+mlruns/
+mlflow/
+experiments/runs/
+experiments/artifacts/
+
+# Frontend build output
+frontend/dist/
+frontend/node_modules/
+
+# Python test/cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

@@ -115,4 +115,4 @@ flowchart LR
     S3 --> S4["Stage 4 · Weeks 9–10<br/>Product & Demo"]
 ```
 
-**Current status:** Stage 1 not started. Immediate next milestone: environment setup and CloudSEN12+ dataset feasibility testing.
+**Current status:** Stage 1 in progress — Task 1.1 (repository & Python environment) completed on Python 3.10.8 with a local `.venv`, `pyproject.toml` and pytest scaffold; no ML dependencies installed yet. Next: Task 1.2 dataset documentation and verification.
