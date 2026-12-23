@@ -115,4 +115,4 @@ flowchart LR
     S3 --> S4["Stage 4 · Weeks 9–10<br/>Product & Demo"]
 ```
 
-**Current status:** Stage 1 in progress — Task 1.1 (repository & Python environment) completed on Python 3.10.8 with a local `.venv`, `pyproject.toml` and pytest scaffold; no ML dependencies installed yet. Next: Task 1.2 dataset documentation and verification.
+**Current status:** Stage 1 in progress — Tasks 1.1 (environment) and 1.2 (dataset documentation & verification, see `docs/DATASET_DOCUMENTATION.md`) completed; no ML dependencies installed and no dataset downloaded yet. Next: Task 1.3 TACO reader setup.

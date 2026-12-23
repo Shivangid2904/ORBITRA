@@ -207,6 +207,7 @@ Visual direction: deep black/navy background, restrained electric-blue accents, 
 
 The `docs/` directory contains the authoritative project specification:
 
+- [Dataset Documentation](docs/DATASET_DOCUMENTATION.md) — verified CloudSEN12+ dataset facts, bands, labels, licensing
 - [Project Master Plan](docs/PROJECT_MASTER_PLAN.md) — source of truth: scope, objectives, deliverables
 - [Research Methodology](docs/RESEARCH_METHODOLOGY.md) — dataset, models, baselines, simulation and evaluation protocol
 - [System Architecture](docs/SYSTEM_ARCHITECTURE.md) — components, data flow and planned API
