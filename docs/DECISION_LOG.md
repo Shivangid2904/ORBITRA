@@ -45,10 +45,11 @@ The following remain unresolved. They must be decided explicitly — recorded he
 | O2 | Exact API request/response schemas (Pydantic models) | Endpoint list agreed; field-level schemas pending |
 | O3 | Final model hyperparameters (learning rate, epochs, loss weighting) | Pending Stage-2 experimentation |
 | O4 | Final training hardware (Colab vs Kaggle, GPU tier) | Either acceptable; choose at Stage-2 start |
-| O5 | Dataset-specific preprocessing details | Pending Week-1 verification (normalisation constants, band order, patch strategy) |
+| O5 | Dataset-specific preprocessing details | Partially resolved (Tasks 1.4–1.7): band indices/order, DN→reflectance ×10⁻⁴ scaling, common 10 m grid, structural padding detection (bottom+right zero borders) and ignore-index masking implemented in `src/data/preprocessing.py`. Still open: normalisation constants per method, patch extraction strategy for model input sizes |
 | O6 | Definition of "useful pixels" per class combination | Which predicted classes count as useful (e.g., Clear only vs Clear+Thin Cloud) — fix in config before Stage 3 |
 | O7 | Project licence | TBD before public release |
 | O8 | Observation collection size / sampling strategy for simulation | Pending dataset engineering |
+| O9 | MobileNetV3 encoder adaptation to 4-channel input (B02,B03,B04,B08) | Open — options analysed in EXP-A4 notes: (A) replace first conv 3→4 ch (simplest, loses pretrained first-layer weights), (B) derived 4th-channel init preserving pretrained weights (heuristic), (C) 4→3 ch adapter conv before encoder (keeps encoder fully pretrained-compatible, adds params). Decide at Stage-2 model implementation; requires approval |
 
 ---
 

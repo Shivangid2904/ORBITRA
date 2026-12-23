@@ -115,4 +115,4 @@ flowchart LR
     S3 --> S4["Stage 4 · Weeks 9–10<br/>Product & Demo"]
 ```
 
-**Current status:** Stage 1 in progress — Tasks 1.1 (environment), 1.2 (dataset documentation, `docs/DATASET_DOCUMENTATION.md`) and 1.3 (TACO reader: `taco-eo` 0.17.0 + `src/data/taco_dataset.py`, verified on synthetic fixture) completed; real dataset not yet downloaded. Next: Task 1.4 dataset inspection.
+**Current status:** **Stage 1 complete — all nine tasks done with verified evidence** (environment; dataset documentation; TACO reader; dataset inspection; image–mask visualisation with human review; band compatibility; preprocessing prototype with padding/nodata masking; tiny-U-Net + ONNX/ORT round-trip on synthetic AND real samples — see `docs/DATASET_DOCUMENTATION.md` §13.2–13.5, `docs/EXPERIMENT_TRACKER.md` EXP-A1–A5). Carry-forward open items: `taco-eo` 0.17.0 `open_dataset` incompatibility (workaround in place), MobileNetV3 4-channel adaptation (O9), normalisation/augmentation/brightness-threshold decisions (O5/O6) — all deferred to Stage 2 by design. Next stage: Stage 2 model development & optimisation.

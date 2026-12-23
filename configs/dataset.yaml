@@ -10,11 +10,12 @@ dataset:
   source: null          # e.g. "data/raw/cloudsen12plus-l1c-high" or "https://..."
   cache_dir: "~/.cache/orbitra"
 
-  # Structural leaves expected in the TACO contract (from dataset card).
-  # Verified names to be confirmed during Task 1.4 inspection.
-  image_leaf: "s2"
-  label_leaf: "cloud"
+  # Structural leaves — VERIFIED from .tacocat/COLLECTION.json (Task 1.4)
+  image_leaf: "s2.tif"
+  label_leaf: "label.tif"
 
+  # ml:split values verified in sample.parquet: train / validation / test
+  # (COLLECTION.json description mentions `val`; actual data uses `validation`)
   splits: [train, validation, test]
   label_classes:
     0: Clear

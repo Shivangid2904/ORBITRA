@@ -37,13 +37,17 @@ Sentinel-2 bands have heterogeneous **native** resolutions (10 m, 20 m, 60 m). C
 
 ### 1.4 Input band configuration
 
-| Component | Bands |
+| Component | Bands (contract indices) |
 |---|---|
-| U-Net + MobileNetV3 | B02, B03, B04 (RGB) + B08 (NIR) |
-| Brightness baseline | RGB (B02, B03, B04) |
-| s2cloudless | Its official required Sentinel-2 bands, per the [official implementation](https://github.com/sentinel-hub/sentinel2-cloud-detector) |
+| U-Net + MobileNetV3 | B02(1), B03(2), B04(3) + B08(7) — channels-first (4,H,W) |
+| Brightness baseline | B02(1), B03(2), B04(3) — channels-first (3,H,W) |
+| s2cloudless | Official model bands B01(0), B02(1), B04(3), B05(4), B08(7), B8A(8), B09(9), B10(10), B11(11), B12(12); or all 13 bands — **channels-last (N,H,W,C)** per official implementation |
+
+**Verified (Task 1.6, `docs/DATASET_DOCUMENTATION.md` §13.4):** all required bands are present in every sampled patch; stored uint16 DN converts to reflectance via ×10⁻⁴ (identical to s2cloudless's `DN/10000`); all bands share the common 10 m stored grid so no resampling is needed; s2cloudless excludes B03/B06/B07 while the U-Net uses B03 — inputs differ per method by design. The zero-padded patch borders must be masked before any method consumes the data.
 
 **Feasibility gate (Week 1):** verify that the required bands, resolutions and annotations are present and compatible before implementation. Document all resampling and normalisation. If bands are unavailable or incompatible, report the issue — do not silently substitute inputs.
+
+**Preprocessing prototype (Task 1.7):** `src/data/preprocessing.py` implements band extraction, DN→reflectance (×10⁻⁴), structural padding/nodata validity masking, per-method input preparation (U-Net 4ch, brightness 3ch channels-first; s2cloudless 10ch channels-last), and ignore-index-255 label handling. **Still open:** normalisation strategy/constants, augmentation, brightness threshold — see `DATASET_DOCUMENTATION.md` §13.5 and DECISION_LOG O5/O6.
 
 ### 1.5 Train/validation/test separation
 

@@ -37,9 +37,10 @@ Central log for all ORBITRA experiments. **No experiments have been performed** 
 | ID | Objective | Dataset split | Model/strategy | Bands | Precision | Metrics | Status |
 |---|---|---|---|---|---|---|---|
 | EXP-A1 | Verify CloudSEN12+ TACO access and splits | all | — | all 13 | — | sample counts, split sizes | Not started |
-| EXP-A2 | Band compatibility check | all | — | per-model sets | — | presence, resolution, dtype | Not started |
-| EXP-A3 | Image–mask visualisation sanity check | train | — | RGB+NIR | — | qualitative review | Not started |
-| EXP-A4 | ONNX export/inference feasibility | train (tiny) | tiny U-Net | B02,B03,B04,B08 | FP32 | export success, latency | Not started |
+| EXP-A2 | Band compatibility check | all | — | per-model sets | — | presence, resolution, dtype | Completed — Task 1.6, `scripts/check_band_compatibility.py`, DATASET_DOCUMENTATION §13.4 |
+| EXP-A3 | Image–mask visualisation sanity check | train | — | RGB+NIR | — | qualitative review | In progress — figures generated (Task 1.5, `data/processed/viz/`); automated checks done, human visual review pending |
+| EXP-A4 | ONNX export/inference feasibility | train (tiny) | tiny U-Net | B02,B03,B04,B08 | FP32 | export success, latency | Completed — Task 1.8, `scripts/feasibility_task18.py` + `tests/test_tiny_unet.py` |
+| EXP-A5 | End-to-end real-sample feasibility + Stage-1 audit | train (1 sample) | tiny U-Net | B02,B03,B04,B08 | FP32 | pipeline integrity, loss masking, ORT parity, latency | Completed — Task 1.9, `scripts/end_to_end_feasibility.py` + `tests/test_end_to_end.py` |
 
 ### Category B — Segmentation performance (Stage 2)
 
@@ -92,7 +93,8 @@ Central log for all ORBITRA experiments. **No experiments have been performed** 
 
 | Experiment ID | Run date | Headline result | Artifact / MLflow run | Notes |
 |---|---|---|---|---|
-| — | — | — | — | No experiments run yet |
+| EXP-A4 | 2026-12-23 | TinyUNet (29,724 params) forward/backward OK; ONNX opset-17 export + ORT CPU inference verified; PyTorch-vs-ONNX max\|diff\|=1.6e-6, mean\|diff\|=2.0e-7 on random (1,4,64,64) input | `experiments/artifacts/tiny_unet_feasibility.onnx` (138 KB, git-ignored) | Feasibility only — synthetic tensors, no training/accuracy claims. torch 2.14.1+cpu, onnx 1.23.2, onnxruntime 1.23.2 installed as minimum deps. MobileNetV3 4-channel adaptation remains open (DECISION_LOG O9). |
+| EXP-A5 | 2026-12-23 | Real CloudSEN12+ sample (train-cloudy, 512²) through full chain: preprocess → TinyUNet → ONNX(dynamic H/W) → ORT CPU; padding/nodata/ignore-255 loss masking verified; ORT-vs-PyTorch max\|diff\|=1.9e-5 on real input; ORT latency 64²≈5.7 ms, 256²≈53 ms mean (20 runs, CPU) | `experiments/artifacts/tiny_unet_dynamic.onnx` (138 KB, git-ignored) | Prototype measurements only — NOT final-model performance. Process peak working set ≈966 MB (whole process incl. torch+ORT). Stage-1 readiness audit: all 9 tasks have verified evidence; open items = TACO `open_dataset` incompatibility, O5/O6/O9 decisions. |
 
 ---
 
