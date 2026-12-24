@@ -32,16 +32,17 @@ ORBITRA extends this idea from *binary onboard filtering* to a **triage problem*
 
 ---
 
-## Key features (planned)
+## Key features (implemented & planned)
 
 - **Four-class cloud segmentation** on Sentinel-2 imagery: Clear, Thick Cloud, Thin Cloud, Cloud Shadow.
-- **U-Net + MobileNetV3** segmentation model, quantized FP32 → INT8 via ONNX Runtime for CPU-efficient inference.
-- **Classical baselines** for honest comparison: brightness thresholding and [s2cloudless](https://github.com/sentinel-hub/sentinel2-cloud-detector).
-- **Bandwidth-constrained downlink simulator** using real encoded file sizes — never assumed sizes.
-- **Six prioritisation strategies** compared under identical conditions, including an Oracle upper bound.
-- **Planned** "ORBITRA Mission Console": a FastAPI backend with a React + TypeScript + Vite frontend for mission overview, image exploration, model benchmarks, downlink simulation and strategy comparison.
+- **Data pipeline & normalisation (implemented):** CloudSEN12+ TACO catalog loader (`src/data/cloudsen12_dataset.py`), preprocessing (`src/data/preprocessing.py`), NumPy geometric augmentation (`src/data/augment.py`), and 1,000-sample train-split valid-pixel normalisation stats (`configs/normalization.json`).
+- **U-Net + MobileNetV3-Large model (implemented, untrained):** 4-channel stem adaptation (`src/models/unet_mobilenetv3.py`, RGB weights preserved, B08 zero-initialised) with ONNX/ORT round-trip tests.
+- **FP32 training pipeline (implemented, smoke-tested):** `src/training/train.py`, `configs/train.yaml`, ignore-aware metrics (`src/evaluation/metrics.py`), checkpoint/resume, and MLflow logging. Full GPU training has **not** yet been run.
+- **Planned — Model optimisation & baselines:** trained FP32 → INT8 quantisation via ONNX Runtime, brightness thresholding baseline, and [s2cloudless](https://github.com/sentinel-hub/sentinel2-cloud-detector) baseline.
+- **Planned — Downlink simulator & triage:** bandwidth-constrained simulator using real encoded file sizes and six prioritisation strategies compared under identical conditions, including an Oracle upper bound.
+- **Planned — Mission Console:** a FastAPI backend with a React + TypeScript + Vite frontend for mission overview, image exploration, model benchmarks, downlink simulation and strategy comparison.
 
-> ⚠️ **Nothing in this repository is implemented yet.** See [Current project status](#current-project-status).
+> **Status note:** Core Stage 1, Task 2.1, and Task 2.2 code is implemented and verified with automated tests (`61 passed`), including a synthetic CPU `--smoke` training run. **No full GPU training, trained FP32 checkpoint, real segmentation metrics, INT8 quantisation, or downlink experiments have been completed yet.** See [Current project status](#current-project-status).
 
 ---
 
@@ -87,7 +88,7 @@ flowchart LR
 | Dataset | [CloudSEN12+](https://huggingface.co/datasets/isp-uv-es/cloudsen12plus-l1c-high-taco) (TACO format) |
 | Processing | NumPy, Rasterio, OpenCV |
 | Deep learning | PyTorch — U-Net + MobileNetV3 |
-| Augmentation | Albumentations |
+| Augmentation | NumPy flips & `k·90°` rotations (implemented); Albumentations optional/planned |
 | Cloud baseline | [s2cloudless](https://github.com/sentinel-hub/sentinel2-cloud-detector) |
 | Experiment tracking | MLflow |
 | Optimisation | ONNX export + [ONNX Runtime](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html) INT8 quantization |
@@ -100,7 +101,7 @@ flowchart LR
 
 ## Installation
 
-> **Environment scaffold only** — the dataset pipeline and ML stack are not yet implemented; heavy dependencies are added at later stages.
+> Stage 1, Task 2.1, and Task 2.2 dependencies (PyTorch, TorchVision, ONNX, ONNX Runtime, PyYAML, MLflow, Pytest) are declared in `pyproject.toml`. Remaining baseline, API, and frontend stacks will be added in later stages.
 
 ```bash
 git clone https://github.com/Shivangid2904/ORBITRA.git
@@ -124,9 +125,8 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 ```
-```
 
-Dataset access requires cloning the TACO reader and pulling the CloudSEN12+ release — see the collapsed methodology appendix at the bottom of this file.
+Dataset access uses the TACO `.tacocat` catalog and Hugging Face HTTP range reads (or a local snapshot) — see [docs/DATASET_DOCUMENTATION.md](docs/DATASET_DOCUMENTATION.md) and the collapsed methodology appendix below.
 
 ---
 
@@ -182,9 +182,30 @@ ORBITRA/
 
 ## Current project status
 
-**Repository created. Implementation has not started.**
+ORBITRA is in **Stage 2 (pre-GPU training)**. Implementation tests pass, but passing unit and smoke tests do **not** demonstrate model accuracy or scientific performance.
 
-> **Next milestone:** environment setup and CloudSEN12+ dataset feasibility testing — verifying that the required Sentinel-2 bands (B02, B03, B04, B08, plus the bands s2cloudless needs), resolutions and annotations are available and compatible before any model work begins.
+### Implemented and tested code
+- **Stage 1 (Complete, Tasks 1.1–1.9):** repository and Python environment, verified CloudSEN12+ dataset documentation, TACO reader/catalog integration (`src/data/taco_dataset.py`), dataset inspection and visualisation scripts, band compatibility check, preprocessing prototype (`src/data/preprocessing.py`), `TinyUNet` feasibility model (`src/models/tiny_unet.py`), and ONNX/ORT feasibility tests.
+- **Task 2.1 — U-Net + MobileNetV3-Large (`cff9281`):** implemented in `src/models/unet_mobilenetv3.py` (4-channel stem per Decision 25, RGB weights preserved, B08 zero-initialised, untrained) and tested including ONNX/ORT export round-trip.
+- **Task 2.2 — FP32 training pipeline (`fe5b924`):** implemented across `src/data/cloudsen12_dataset.py` (official splits, 2048×2048 → 512×512 crops per Decision 27), `src/data/augment.py`, `src/evaluation/metrics.py` (ignore-index 255 aware), `src/training/train.py`, `configs/train.yaml`, `scripts/compute_normalization.py`, and `tests/test_task22.py`.
+- **Normalisation statistics:** `configs/normalization.json` completed from a deterministic 1,000-sample subset of the training split only (`259,081,000` valid pixels/channel, padding and nodata excluded, `B02`/`B03`/`B04`/`B08`).
+- **Test suite:** `61 passed` via `.venv/Scripts/python -m pytest tests/ -q`.
+
+### Smoke-tested functionality
+- `src/training/train.py --smoke` completed 1 CPU epoch on **synthetic 64×64 tensors** to verify checkpoint save/resume and training loop plumbing only.
+- Stage 1 `TinyUNet` forward/backward and ONNX/ORT CPU round-trip were verified for tooling feasibility only.
+
+### Actual model training & measured performance (Pending)
+- **Full GPU training:** pending (not started).
+- **Trained FP32 checkpoint:** pending (none produced yet).
+- **Real segmentation evaluation metrics:** pending (no test-split or validation-split accuracy claims are made).
+
+### Planned features (Pending)
+- **Stage 2 remaining (Tasks 2.3–2.8):** segmentation evaluation, brightness baseline, `s2cloudless` baseline, trained-model ONNX export, INT8 quantisation, and FP32 vs INT8 benchmark comparison.
+- **Stage 3 (Tasks 3.1–3.13):** observation metadata and encoded byte sizes, downlink simulator core, FIFO/Random/Brightness/`s2cloudless`/DL/Oracle policies, bandwidth (10/25/50/75%) and seed experiments, mission-priority experiment, and results compilation.
+- **Stage 4 (Tasks 4.1–4.12):** FastAPI backend, six-page React + TypeScript + Vite Mission Console, Docker packaging, final documentation, and demo.
+
+> **Next milestone:** run the full FP32 GPU training experiment (Task 2.2 cloud run) and evaluate the resulting checkpoint (Task 2.3).
 
 ---
 
@@ -231,13 +252,15 @@ The `docs/` directory contains the authoritative project specification:
 
 ## Limitations & honest caveats
 
-- **Offline simulation.** No real spacecraft, ground station, or RF link is modelled; downlink is a byte budget, not a channel.
+- **Processed L1C data, not raw onboard sensor measurements.** The project uses processed Sentinel-2 L1C data from CloudSEN12+, not raw onboard spacecraft sensor telemetry or Level-0 detector streams.
+- **Simulated downlink queue, not a real satellite communication system.** No real spacecraft, ground station, or RF link is modelled; the downlink queue is a byte-budget simulation assuming fixed budget and instant delivery rather than real contacts, latency, or retransmission.
+- **Oracle uses ground-truth information.** The Oracle strategy relies on ground-truth segmentation labels and knapsack optimisation; it represents a theoretical upper bound and is **not** deployable.
+- **Patch experiments do not establish real spacecraft performance.** Results on CloudSEN12+ patches do not demonstrate performance under real orbital acquisition conditions, radiation, power envelopes, or flight hardware constraints.
+- **`s2cloudless` is a cloud-detection baseline, not a cloud-shadow detector.** Because it does not detect cloud shadows, shadowed pixels may be treated as clear under its cloud-only prediction policy.
 - **Dataset limits.** CloudSEN12+ labels cover specific regions and sensors; annotation noise and class imbalance (especially thin cloud and shadow) will affect results.
 - **Segmentation uncertainty.** Model predictions drive selection but ground truth drives evaluation — prediction errors propagate into triage decisions.
-- **Simplified downlink.** The simulator assumes a fixed budget and instant delivery; real scheduling involves contacts, latency and retransmission.
 - **Hardware dependence.** CPU latency/RAM figures are machine-specific and will be reported with the benchmark hardware.
 - **Clear-sky ≠ universally useful.** Some missions prioritise clouds (e.g., weather), snow or specific phenomena; ORBITRA assumes clear-sky utility as the default objective.
-- **Oracle is not deployable.** It uses ground-truth labels and knapsack optimisation — an upper bound, not a strategy.
 
 ---
 
@@ -256,7 +279,7 @@ To be determined before public release. Dataset usage follows the CloudSEN12+ li
 - **Bands & resolution:** CloudSEN12+ provides all **13 Sentinel-2 L1C bands on a common 10 m grid**. Bands that are natively acquired at coarser resolutions (20 m and 60 m) are resampled to 10 m using **nearest-neighbour interpolation** — the *stored* resolution is 10 m for every band, which is distinct from each band's *native* acquisition resolution. Any additional resampling required by a model's input size is documented separately.
 - **Planned classes:** `0` Clear · `1` Thick Cloud · `2` Thin Cloud · `3` Cloud Shadow.
 - **Main U-Net input:** Sentinel-2 B02, B03, B04 (RGB) + B08 (NIR). s2cloudless uses its own required bands (B01, B02, B04, B05, B08, B8A, B09–B12) per the official implementation. Brightness baseline uses RGB only.
-- Band availability, resolution and annotation compatibility will be verified in Week 1; any resampling/normalization is documented, and incompatibilities are reported rather than silently worked around.
+- Band availability, resolution and annotation compatibility were verified in Stage 1; resampling/normalisation details are documented in `docs/DATASET_DOCUMENTATION.md` and `docs/DECISION_LOG.md`.
 
 ### Model optimisation
 

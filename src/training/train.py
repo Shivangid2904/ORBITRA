@@ -20,7 +20,9 @@ Design notes:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import random
 import sys
 import time
@@ -56,6 +58,101 @@ def load_normalization(path: Path) -> tuple[np.ndarray, np.ndarray]:
     std = np.asarray(data["std"], dtype=np.float32)
     assert mean.shape == (4,) and std.shape == (4,)
     return mean, std
+
+
+def _file_sha256(path: Path) -> str | None:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+CHECKPOINT_VERSION = 2
+REQUIRED_CKPT_KEYS = (
+    "checkpoint_version",
+    "epoch",
+    "model_state",
+    "optimizer_state",
+    "scheduler_state",
+    "best_miou",
+    "bad_epochs",
+    "rng_python",
+    "rng_numpy",
+    "rng_torch",
+    "rng_cuda",
+    "dataloader_rng",
+    "config",
+    "normalization",
+    "model_meta",
+    "dataset_meta",
+)
+COMPAT_CONFIG_PATHS = (
+    ("model", "num_classes"),
+    ("model", "pretrained"),
+    ("data", "crop_size"),
+    ("data", "normalization_json"),
+    ("train", "batch_size"),
+    ("train", "epochs"),
+    ("train", "scheduler"),
+    ("train", "dice_weight"),
+    ("train", "ignore_index"),
+    ("optimizer", "encoder_lr"),
+    ("optimizer", "decoder_lr"),
+    ("optimizer", "weight_decay"),
+)
+
+
+def _nested_get(d: dict, path: tuple[str, ...]):
+    cur = d
+    for k in path:
+        if not isinstance(cur, dict) or k not in cur:
+            return None
+        cur = cur[k]
+    return cur
+
+
+def validate_checkpoint_compatibility(
+    ckpt: dict,
+    cfg: dict,
+    normalization: dict | None = None,
+) -> None:
+    """Reject checkpoints whose critical config or normalisation differs."""
+    saved_cfg = ckpt.get("config")
+    if not isinstance(saved_cfg, dict):
+        raise ValueError("checkpoint missing valid 'config' dictionary")
+
+    mismatches: list[str] = []
+    for path in COMPAT_CONFIG_PATHS:
+        saved_val = _nested_get(saved_cfg, path)
+        curr_val = _nested_get(cfg, path)
+        if saved_val != curr_val:
+            key = ".".join(path)
+            mismatches.append(f"{key}: checkpoint={saved_val!r} != current={curr_val!r}")
+
+    saved_norm = ckpt.get("normalization")
+    if isinstance(saved_norm, dict) and isinstance(normalization, dict):
+        if saved_norm.get("smoke") != normalization.get("smoke"):
+            mismatches.append(
+                f"normalization.smoke: checkpoint={saved_norm.get('smoke')!r} "
+                f"!= current={normalization.get('smoke')!r}"
+            )
+        elif not normalization.get("smoke"):
+            sm = saved_norm.get("mean")
+            cm = normalization.get("mean")
+            ss = saved_norm.get("std")
+            cs = normalization.get("std")
+            if sm is not None and cm is not None and not np.allclose(sm, cm, rtol=0.0, atol=1e-6):
+                mismatches.append(f"normalization.mean: checkpoint={sm!r} != current={cm!r}")
+            if ss is not None and cs is not None and not np.allclose(ss, cs, rtol=0.0, atol=1e-6):
+                mismatches.append(f"normalization.std: checkpoint={ss!r} != current={cs!r}")
+            sh = saved_norm.get("sha256")
+            ch = normalization.get("sha256")
+            if sh is not None and ch is not None and sh != ch:
+                mismatches.append(f"normalization.sha256: checkpoint={sh!r} != current={ch!r}")
+
+    if mismatches:
+        joined = "; ".join(mismatches)
+        raise ValueError(f"incompatible checkpoint configuration: {joined}")
 
 
 def build_datasets(cfg: dict, device_agnostic: bool = True):
@@ -94,7 +191,12 @@ def build_datasets(cfg: dict, device_agnostic: bool = True):
         augment=None,
         seed=int(cfg["seed"]),
     )
-    return train_ds, val_ds, {"mean": mean.tolist(), "std": std.tolist()}
+    return train_ds, val_ds, {
+        "mean": mean.tolist(),
+        "std": std.tolist(),
+        "path": str(data_cfg["normalization_json"]),
+        "sha256": _file_sha256(REPO_ROOT / data_cfg["normalization_json"]),
+    }
 
 
 def segmentation_loss(logits: torch.Tensor, labels: torch.Tensor,
@@ -140,25 +242,186 @@ def evaluate(model, loader, device, num_classes=4):
     }
 
 
-def save_checkpoint(path: Path, model, optimizer, epoch: int, best_miou: float,
-                    cfg: dict, extra: dict | None = None):
+def build_optimizer_and_scheduler(model, cfg: dict):
+    """Build AdamW with discriminative encoder/decoder LRs and scheduler."""
+    enc_params = list(model.encoder.parameters()) if hasattr(model, "encoder") else []
+    enc_ids = {id(p) for p in enc_params}
+    dec_params = [p for p in model.parameters() if id(p) not in enc_ids]
+    opt_cfg = cfg["optimizer"]
+    param_groups = []
+    if enc_params:
+        param_groups.append({"params": enc_params, "lr": float(opt_cfg.get("encoder_lr", 1e-4))})
+    if dec_params:
+        param_groups.append({"params": dec_params, "lr": float(opt_cfg.get("decoder_lr", 1e-3))})
+    optimizer = torch.optim.AdamW(
+        param_groups,
+        weight_decay=float(opt_cfg.get("weight_decay", 1e-4)),
+    )
+
+    tcfg = cfg["train"]
+    epochs = int(tcfg.get("epochs", 25))
+    sched_name = str(tcfg.get("scheduler", "cosine")).lower()
+    scheduler = None
+    if sched_name == "cosine":
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+    elif sched_name == "plateau":
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, mode="max", factor=0.5, patience=3
+        )
+    elif sched_name != "none":
+        raise ValueError(f"unknown scheduler {sched_name!r}")
+    return optimizer, scheduler, sched_name
+
+
+def save_checkpoint(
+    path: Path,
+    model,
+    optimizer,
+    epoch: int,
+    best_miou: float,
+    cfg: dict,
+    *,
+    scheduler=None,
+    bad_epochs: int = 0,
+    dataloader_gen: torch.Generator | None = None,
+    normalization: dict | None = None,
+    model_meta: dict | None = None,
+    dataset_meta: dict | None = None,
+    extra: dict | None = None,
+) -> Path:
+    """Atomically save a full training checkpoint and verify its integrity.
+
+    Writes to a sibling temporary file, fsyncs, reloads and checks required
+    keys, then atomically renames into ``path``. If any step fails, the temp
+    file is removed and any prior valid checkpoint at ``path`` is preserved.
+    """
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({
-        "epoch": epoch,
+    tmp_path = path.with_name(f".{path.name}.tmp")
+    payload = {
+        "checkpoint_version": CHECKPOINT_VERSION,
+        "epoch": int(epoch),
         "model_state": model.state_dict(),
         "optimizer_state": optimizer.state_dict(),
-        "best_miou": best_miou,
+        "scheduler_state": scheduler.state_dict() if scheduler is not None else None,
+        "best_miou": float(best_miou),
+        "bad_epochs": int(bad_epochs),
+        "rng_python": random.getstate(),
+        "rng_numpy": np.random.get_state(),
+        "rng_torch": torch.get_rng_state(),
+        "rng_cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+        "dataloader_rng": dataloader_gen.get_state() if dataloader_gen is not None else None,
         "config": cfg,
+        "normalization": normalization or {},
+        "model_meta": model_meta or {},
+        "dataset_meta": dataset_meta or {},
         "extra": extra or {},
-    }, path)
+    }
+    try:
+        with open(tmp_path, "wb") as f:
+            torch.save(payload, f)
+            f.flush()
+            os.fsync(f.fileno())
+        # Verify written checkpoint integrity before replacing target
+        check = torch.load(tmp_path, map_location="cpu", weights_only=False)
+        missing = [k for k in REQUIRED_CKPT_KEYS if k not in check]
+        if missing:
+            raise RuntimeError(f"saved checkpoint missing required keys: {missing}")
+        os.replace(tmp_path, path)
+    except Exception:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+        raise
+    return path
 
 
-def load_checkpoint(path: Path, model, optimizer=None, device="cpu"):
+def load_checkpoint(
+    path: Path,
+    model,
+    optimizer=None,
+    *,
+    scheduler=None,
+    dataloader_gen: torch.Generator | None = None,
+    device: str = "cpu",
+    cfg: dict | None = None,
+    normalization: dict | None = None,
+    restore_rng: bool = False,
+):
+    """Load and validate a checkpoint, restoring requested training states."""
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"checkpoint not found: {path}")
     ckpt = torch.load(path, map_location=device, weights_only=False)
+    if cfg is not None:
+        validate_checkpoint_compatibility(ckpt, cfg, normalization=normalization)
+
+    if "model_state" not in ckpt:
+        raise ValueError("checkpoint missing 'model_state'")
     model.load_state_dict(ckpt["model_state"])
-    if optimizer is not None and "optimizer_state" in ckpt:
+
+    if optimizer is not None:
+        if "optimizer_state" not in ckpt or ckpt["optimizer_state"] is None:
+            raise ValueError("checkpoint missing 'optimizer_state'; refusing to reset optimizer")
         optimizer.load_state_dict(ckpt["optimizer_state"])
+
+    if scheduler is not None:
+        if "scheduler_state" not in ckpt or ckpt["scheduler_state"] is None:
+            raise ValueError("checkpoint missing 'scheduler_state'; refusing to reset scheduler")
+        scheduler.load_state_dict(ckpt["scheduler_state"])
+
+    if dataloader_gen is not None and ckpt.get("dataloader_rng") is not None:
+        dataloader_gen.set_state(ckpt["dataloader_rng"].cpu())
+
+    if restore_rng:
+        if ckpt.get("rng_python") is not None:
+            random.setstate(ckpt["rng_python"])
+        if ckpt.get("rng_numpy") is not None:
+            np.random.set_state(ckpt["rng_numpy"])
+        if ckpt.get("rng_torch") is not None:
+            torch.set_rng_state(ckpt["rng_torch"].cpu())
+        rng_cuda = ckpt.get("rng_cuda")
+        if torch.cuda.is_available() and rng_cuda is not None:
+            if len(rng_cuda) != torch.cuda.device_count():
+                raise ValueError(
+                    f"CUDA RNG state count {len(rng_cuda)} != available devices {torch.cuda.device_count()}"
+                )
+            torch.cuda.set_rng_state_all([s.cpu() for s in rng_cuda])
     return ckpt
+
+
+def update_best_and_save_checkpoints(
+    best_path: Path,
+    last_path: Path,
+    model,
+    optimizer,
+    epoch: int,
+    current_miou: float,
+    best_miou: float,
+    bad_epochs: int,
+    cfg: dict,
+    **ckpt_kwargs,
+) -> tuple[float, int, bool]:
+    """Update best_miou/bad_epochs and atomically persist best.pt / last.pt."""
+    is_best = current_miou > best_miou
+    if is_best:
+        best_miou = current_miou
+        bad_epochs = 0
+    else:
+        bad_epochs += 1
+
+    save_checkpoint(
+        last_path, model, optimizer, epoch, best_miou, cfg,
+        bad_epochs=bad_epochs, **ckpt_kwargs,
+    )
+    if is_best:
+        save_checkpoint(
+            best_path, model, optimizer, epoch, best_miou, cfg,
+            bad_epochs=bad_epochs, **ckpt_kwargs,
+        )
+    return best_miou, bad_epochs, is_best
 
 
 def main() -> int:
@@ -193,7 +456,9 @@ def main() -> int:
     tcfg = cfg["train"]
     bs = int(tcfg.get("batch_size", 4))
     nw = int(tcfg.get("num_workers", 0 if cfg.get("smoke") else 2))
+    train_gen = torch.Generator().manual_seed(int(cfg["seed"]))
     train_loader = DataLoader(train_ds, batch_size=bs, shuffle=True,
+                              generator=train_gen,
                               num_workers=nw, drop_last=True,
                               persistent_workers=nw > 0)
     val_loader = DataLoader(val_ds, batch_size=bs, shuffle=False,
@@ -201,43 +466,58 @@ def main() -> int:
 
     # ---- model ---------------------------------------------------------
     mcfg = cfg["model"]
+    pretrained = bool(mcfg.get("pretrained", True)) and not cfg.get("smoke")
     model = UNetMobileNetV3(
-        pretrained=bool(mcfg.get("pretrained", True)) and not cfg.get("smoke"),
+        pretrained=pretrained,
         num_classes=int(mcfg.get("num_classes", 4)),
     ).to(device)
-    print(f"parameters: {sum(p.numel() for p in model.parameters()):,}")
+    num_params = sum(p.numel() for p in model.parameters())
+    print(f"parameters: {num_params:,}")
+
+    model_meta = {
+        "architecture": model.__class__.__name__,
+        "num_classes": int(mcfg.get("num_classes", 4)),
+        "pretrained": pretrained,
+        "num_params": num_params,
+    }
+    dataset_meta = {
+        "dataset": "isp-uv-es/cloudsen12plus-l1c-high-taco" if not cfg.get("smoke") else "synthetic-smoke",
+        "source": cfg["data"].get("source", "hf") if not cfg.get("smoke") else "synthetic",
+        "crop_size": int(cfg["data"].get("crop_size", 512)),
+        "train_samples": len(train_ds),
+        "val_samples": len(val_ds),
+        "test_split_used": False,
+    }
 
     # discriminative LR: encoder vs decoder/head
-    enc_params = list(model.encoder.parameters())
-    enc_ids = {id(p) for p in enc_params}
-    dec_params = [p for p in model.parameters() if id(p) not in enc_ids]
     opt_cfg = cfg["optimizer"]
-    optimizer = torch.optim.AdamW([
-        {"params": enc_params, "lr": float(opt_cfg.get("encoder_lr", 1e-4))},
-        {"params": dec_params, "lr": float(opt_cfg.get("decoder_lr", 1e-3))},
-    ], weight_decay=float(opt_cfg.get("weight_decay", 1e-4)))
-
+    optimizer, scheduler, sched_name = build_optimizer_and_scheduler(model, cfg)
     epochs = int(tcfg.get("epochs", 25))
     patience = int(tcfg.get("early_stopping_patience", 5))
-    sched_name = str(tcfg.get("scheduler", "cosine")).lower()
-    scheduler = None
-    if sched_name == "cosine":
-        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-            optimizer, T_max=epochs)
-    elif sched_name == "plateau":
-        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-            optimizer, mode="max", factor=0.5, patience=3)
-    elif sched_name != "none":
-        raise ValueError(f"unknown scheduler {sched_name!r}")
 
     dice_w = float(tcfg.get("dice_weight", 1.0))
     ignore = int(tcfg.get("ignore_index", 255))
 
-    start_epoch, best_miou = 0, -1.0
+    start_epoch, best_miou, bad_epochs = 0, -1.0, 0
     if args.resume:
-        ckpt = load_checkpoint(args.resume, model, optimizer, device)
-        start_epoch, best_miou = ckpt["epoch"] + 1, ckpt.get("best_miou", -1.0)
-        print(f"resumed from {args.resume} at epoch {start_epoch} (best_miou={best_miou:.4f})")
+        ckpt = load_checkpoint(
+            args.resume,
+            model,
+            optimizer,
+            scheduler=scheduler,
+            dataloader_gen=train_gen,
+            device=device,
+            cfg=cfg,
+            normalization=norm_info,
+            restore_rng=True,
+        )
+        start_epoch = int(ckpt["epoch"]) + 1
+        best_miou = float(ckpt.get("best_miou", -1.0))
+        bad_epochs = int(ckpt.get("bad_epochs", 0))
+        print(
+            f"resumed from {args.resume} at epoch {start_epoch} "
+            f"(best_miou={best_miou:.4f}, bad_epochs={bad_epochs})"
+        )
 
     # ---- MLflow (optional) ---------------------------------------------
     mlflow = None
@@ -271,8 +551,13 @@ def main() -> int:
 
     best_path = args.output_dir / "best.pt"
     last_path = args.output_dir / "last.pt"
-    bad_epochs = 0
     max_steps = int(tcfg.get("max_steps", 0)) or None
+
+    if start_epoch >= epochs:
+        print(f"checkpoint already completed epoch {start_epoch}/{epochs}; nothing to run")
+        if run is not None:
+            mlflow.end_run()
+        return 0
 
     for epoch in range(start_epoch, epochs):
         model.train()
@@ -310,16 +595,26 @@ def main() -> int:
                 "lr_decoder": optimizer.param_groups[1]["lr"],
             }, step=epoch)
 
-        save_checkpoint(last_path, model, optimizer, epoch, best_miou, cfg)
-        if val["miou"] > best_miou:
-            best_miou = val["miou"]
-            bad_epochs = 0
-            save_checkpoint(best_path, model, optimizer, epoch, best_miou, cfg)
-        else:
-            bad_epochs += 1
-            if bad_epochs >= patience:
-                print(f"early stopping at epoch {epoch+1} (patience={patience})")
-                break
+        best_miou, bad_epochs, _ = update_best_and_save_checkpoints(
+            best_path,
+            last_path,
+            model,
+            optimizer,
+            epoch,
+            current_miou=float(val["miou"]),
+            best_miou=best_miou,
+            bad_epochs=bad_epochs,
+            cfg=cfg,
+            scheduler=scheduler,
+            dataloader_gen=train_gen,
+            normalization=norm_info,
+            model_meta=model_meta,
+            dataset_meta=dataset_meta,
+        )
+
+        if bad_epochs >= patience:
+            print(f"early stopping at epoch {epoch+1} (patience={patience})")
+            break
         if max_steps and nb >= max_steps * bs:
             break
 
