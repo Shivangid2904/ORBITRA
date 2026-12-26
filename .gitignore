@@ -255,3 +255,12 @@ htmlcov/
 # OS / editor noise
 .DS_Store
 Thumbs.db
+
+
+# ORBITRA generated model artifacts
+artifacts/
+
+# ORBITRA generated experiment reports
+reports/stage3/
+reports/stage3_test/
+reports/int8_*.json
