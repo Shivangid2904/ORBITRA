@@ -2,7 +2,7 @@
 
 Technical specification of the dataset, models, baselines, Stage 2 crop-based evaluation, Stage 3 full-resolution downlink simulation, and statistical protocol, verified directly against the organised reports in `reports/` and artifacts in `artifacts/`.
 
-> **Code organisation note:** Data loading, preprocessing, model definition, training/checkpointing, and segmentation metrics reside in `src/` and `scripts/`. Baseline predictors, ONNX export/INT8 quantisation, full-resolution tiling, downlink simulation, and bootstrap analyses were executed in [`notebooks/ORBITRA_Research_Experiments.ipynb`](../notebooks/ORBITRA_Research_Experiments.ipynb) and have not yet been refactored into reusable modules under `src/`.
+> **Code organisation note:** Core Stage 1–3 pipeline components are now extracted into reusable, tested modules under `src/` (`src/data/tiling.py`, `src/data/manifest.py`, `src/models/inference.py`, `src/baselines/brightness.py`, `src/baselines/s2cloudless_runner.py`, `src/evaluation/bootstrap.py`, `src/optimization/onnx_export.py`, `src/triage/ranking.py`, `src/triage/simulator.py`). Historical one-off experiments (INT8 investigations, radiometric offset audit, Kaggle session tooling) remain preserved unmodified in [`notebooks/ORBITRA_Research_Experiments.ipynb`](../notebooks/ORBITRA_Research_Experiments.ipynb).
 
 ---
 

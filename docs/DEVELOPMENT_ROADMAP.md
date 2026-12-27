@@ -3,7 +3,7 @@
 Official **four-stage, ten-week** roadmap reflecting verified project progress:
 - **Stage 1:** Completed.
 - **Stage 2:** Core model training, four-class evaluation, and FP32 ONNX export completed. Static INT8 quantisation investigated and rejected (no deployable INT8 model).
-- **Stage 3:** Research computations and held-out test evaluation completed. Archiving raw report files (`reports/`), notebook (`notebooks/`), and consolidating external baseline/simulator code into `src/` remain open before formal closure.
+- **Stage 3:** Research computations, held-out test evaluation, report archival (`reports/`), and core `src/` modular extraction completed.
 - **Stage 4:** Planned / not started.
 
 ---
@@ -31,11 +31,11 @@ Official **four-stage, ten-week** roadmap reflecting verified project progress:
 | 2.1 | U-Net + MobileNetV3-Large implementation (`cff9281`) | **Completed** |
 | 2.2 | FP32 training pipeline (`fe5b924`, `ae50f3b`) & GPU training run | **Completed** (best Epoch 15, val mIoU `0.7156399936824754`, stopped Epoch 20) |
 | 2.3 | Four-class segmentation evaluation (held-out test) | **Completed** (mIoU 69.02%, Pixel Acc 88.35%) |
-| 2.4 | Brightness baseline (`B02, B03, B04`) | **Completed** (external; code & threshold pending archival) |
-| 2.5 | `s2cloudless` baseline (official 10 bands) | **Completed** (external; code pending archival) |
+| 2.4 | Brightness baseline (`B02, B03, B04`) | **Completed** (`src/baselines/brightness.py`, `reports/stage3/validation/brightness_threshold.json`) |
+| 2.5 | `s2cloudless` baseline (official 10 bands) | **Completed** (`src/baselines/s2cloudless_runner.py`, optional dep) |
 | 2.6 | ONNX export of trained FP32 model | **Completed** (opset 17, 22.98 MB, official deployable model) |
 | 2.7 | Static INT8 quantisation investigation | **Completed — rejected** (unacceptable accuracy degradation) |
-| 2.8 | Formal FP32 CPU latency/RAM benchmark report | **Pending archival / verification** |
+| 2.8 | FP32 CPU inference timing report | **Completed** (`133.21 ms/tile` inference only; peak RAM not measured) |
 
 ---
 
@@ -53,9 +53,9 @@ Official **four-stage, ten-week** roadmap reflecting verified project progress:
 | 3.8 | U-Net FP32 policy | **Completed** |
 | 3.9 | Oracle Greedy & All-Clear reference | **Completed** |
 | 3.10 | Bandwidth experiments at 10/25/50/75% | **Completed** |
-| 3.11 | Paired ROI-cluster bootstrap (val & test) | **Completed** (val CIs & reports pending archival) |
+| 3.11 | Paired ROI-cluster bootstrap (val & test) | **Completed** (`src/evaluation/bootstrap.py`, `reports/stage3/`) |
 | 3.12 | Mission-priority experiment (`Rᵢ = (Âᵢ × Vᵢ) / Bᵢ`) | **Deferred** |
-| 3.13 | Code consolidation, report archival & formal closure | **In progress** |
+| 3.13 | Code consolidation, report archival & formal closure | **Completed** (`src/`, `reports/REPORTS_INVENTORY.md`) |
 
 ---
 
@@ -78,6 +78,6 @@ Official **four-stage, ten-week** roadmap reflecting verified project progress:
 ```mermaid
 flowchart LR
     S1["Stage 1 · Weeks 1–2<br/>Completed"] --> S2["Stage 2 · Weeks 3–5<br/>Core Done · INT8 Rejected"]
-    S2 --> S3["Stage 3 · Weeks 6–8<br/>Research Done · Archival Open"]
+    S2 --> S3["Stage 3 · Weeks 6–8<br/>Completed · Modularised"]
     S3 --> S4["Stage 4 · Weeks 9–10<br/>Planned / Not Started"]
 ```

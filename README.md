@@ -2,7 +2,7 @@
 
 **Satellite Image Triage under Limited Downlink**
 
-[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-ee4c2c.svg)](https://pytorch.org/)
 [![ONNX](https://img.shields.io/badge/Model-ONNX%20FP32-purple.svg)](https://onnxruntime.ai/)
 [![Research](https://img.shields.io/badge/Research-Stage%203-success.svg)](#project-status)
@@ -66,7 +66,7 @@ flowchart TD
 
 **Inference efficiency:** Approximately 133 ms per 512 × 512 tile using ONNX Runtime on Kaggle CPU. This measures model inference only, excluding preprocessing and data loading.
 
-**INT8:** Static quantisation was investigated and rejected. Its best diagnostic result was 65.0% mIoU against 74.1% for FP32 on a 50-image validation subset. This was a diagnostic comparison, not a full validation evaluation.
+**INT8:** Static quantisation was investigated and rejected. Its best diagnostic result was 64.94% mIoU against 74.13% for FP32 on a 50-image validation subset. This was a diagnostic comparison, not a full validation evaluation.
 
 **Baselines:**
 
@@ -194,10 +194,10 @@ On preconfigured CUDA environments, avoid replacing the installed CUDA-enabled P
 |---|---|---|
 | 1 | Dataset and feasibility | Completed |
 | 2 | Model development and optimisation | Core completed; INT8 investigated and rejected |
-| 3 | Downlink intelligence and evaluation | Research evaluations completed; code consolidation pending |
+| 3 | Downlink intelligence and evaluation | Research evaluations & modular `src/` extraction completed |
 | 4 | Backend, frontend and demonstration | Planned |
 
-The baseline, quantisation, simulator and bootstrap implementations were run in research notebooks and are not yet consolidated into the repository's `src/` modules.
+Core Stage 2–3 research modules (tiling, manifest loading, shared FP32 ONNX inference, Brightness and optional `s2cloudless` baselines, ranking, downlink simulator, bootstraps, and FP32 ONNX export) have been extracted into `src/` and covered by automated unit and regression tests. One-off exploratory analyses (INT8 investigations, radiometric offset audit, Kaggle session backups) remain preserved in `notebooks/ORBITRA_Research_Experiments.ipynb`.
 
 ## References
 

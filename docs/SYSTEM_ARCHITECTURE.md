@@ -2,7 +2,7 @@
 
 Architecture of the ORBITRA offline research system, distinguishing:
 1. **Reusable modules implemented in `src/` and `scripts/`.**
-2. **Research pipeline code executed in [`notebooks/ORBITRA_Research_Experiments.ipynb`](../notebooks/ORBITRA_Research_Experiments.ipynb)** (not yet refactored into reusable `src/` modules).
+2. **Core Stage 2–3 research modules extracted into `src/`** (tiling, manifest loading, shared FP32 ONNX inference, Brightness and optional `s2cloudless` baselines, ranking, downlink simulator, bootstraps, and FP32 ONNX export). Historical one-off experiments (INT8 investigations, radiometric offset audit, Kaggle session tooling) remain in [`notebooks/ORBITRA_Research_Experiments.ipynb`](../notebooks/ORBITRA_Research_Experiments.ipynb).
 3. **Planned Stage 4 serving and UI components** (not started).
 
 ---
@@ -54,10 +54,12 @@ flowchart TB
 | Feasibility model | `src/models/tiny_unet.py` | **Implemented in `src/`** | Stage 1 tooling/ONNX feasibility only. |
 | FP32 training & checkpointing | `src/training/train.py`, `configs/train.yaml` | **Implemented in `src/`** | CE + soft-Dice (`ignore=255`), discriminative LRs, cosine schedule, atomic checkpoints, full resume, optional MLflow logging. |
 | Segmentation metrics | `src/evaluation/metrics.py` | **Implemented in `src/`** | Ignore-aware IoU, Precision, Recall, confusion matrix, soft-Dice loss. |
-| Brightness baseline | `notebooks/ORBITRA_Research_Experiments.ipynb` | **Notebook-executed** | `src/baselines/` contains `.gitkeep` only. Threshold `<= 0.27239999175071716` calibrated on 200 train scenes. |
-| `s2cloudless` baseline | `notebooks/ORBITRA_Research_Experiments.ipynb` | **Notebook-executed** | `src/baselines/` contains `.gitkeep` only. v1.7.3, thr `0.4`, 10 official bands, no shadow class. |
-| ONNX export & INT8 study | `notebooks/ORBITRA_Research_Experiments.ipynb` | **Notebook-executed** | `src/optimization/` contains `.gitkeep` only. Artifacts in `artifacts/onnx/` (git-ignored binaries). |
-| Full-res tiling, ranking & simulator | `notebooks/ORBITRA_Research_Experiments.ipynb` | **Notebook-executed** | `src/triage/` contains `.gitkeep` only. Uses `valid_pixels / bytes` for All-Clear and `gt_clear / bytes` for Oracle Greedy (distinct from fractional-knapsack upper bound). |
+| Brightness baseline | `src/baselines/brightness.py` | **Extracted & tested** | Frozen threshold `0.27239999175071716`; preserves historical `<=` (val) vs `<` (test) via explicit `inclusive` flag. |
+| `s2cloudless` baseline | `src/baselines/s2cloudless_runner.py` | **Extracted & tested (optional dep)** | v1.7.3, thr `0.4`, `all_bands=False`, `average_over=1`, `dilation_size=1`, 10 official bands, no shadow class. |
+| ONNX export & parity | `src/optimization/onnx_export.py` | **Extracted & tested** | FP32 opset 17, dynamic batch, `512 × 512`, SHA-256 & parity check (static INT8 study remains notebook-only, rejected). |
+| Full-res tiling, inference, manifest | `src/data/tiling.py`, `src/models/inference.py`, `src/data/manifest.py` | **Extracted & tested** | Non-overlapping `512 × 512` tiles, pre-tile mask, CPU/ORT scene inference, schema-validated val/test loaders. |
+| Ranking & downlink simulator | `src/triage/ranking.py`, `src/triage/simulator.py` | **Extracted & tested** | Exact integer equality against both validation & held-out test CSVs (incl. 30-seed Random & fractional UB). |
+| Statistical bootstraps | `src/evaluation/bootstrap.py` | **Extracted & tested** | Paired observation-level (val only) & ROI-cluster (val 184 / test 280 ROIs) bootstraps. |
 | Research reports & chart | `reports/` (`dataset/`, `stage2/`, `stage3/`, `figures/`) | **Organised & verified** | See [`reports/REPORTS_INVENTORY.md`](../reports/REPORTS_INVENTORY.md). |
 | FastAPI backend | `src/api/` (`.gitkeep` only) | **Planned (Stage 4)** | Not started. |
 | Mission Console frontend | `frontend/` (absent) | **Planned (Stage 4)** | React + TypeScript + Vite + Plotly.js; Streamlit rejected. Not started. |
