@@ -1,0 +1,49 @@
+{
+  "experiment": "ORBITRA Stage 3 \u2014 s2cloudless full validation inference",
+  "dataset_split": "validation",
+  "observations_expected": 612,
+  "observations_processed": 612,
+  "observations_failed": 0,
+  "tile_size": 512,
+  "batch_size": 8,
+  "total_tiles": 1767,
+  "cloud_probability_threshold": 0.4,
+  "useful_class": 0,
+  "useful_class_name": "Clear",
+  "bands": [
+    "B01",
+    "B02",
+    "B04",
+    "B05",
+    "B08",
+    "B8A",
+    "B09",
+    "B10",
+    "B11",
+    "B12"
+  ],
+  "radiometry": {
+    "conversion": "DN * 0.0001",
+    "additional_radio_add_offset_correction": false,
+    "reason": "The TACO-repackaged TIFF values already have the original Processing Baseline 04.00 +1000 DN shift removed."
+  },
+  "total_payload_bytes": 2520116887,
+  "total_valid_pixels": 427080613,
+  "total_gt_clear_pixels": 262133336,
+  "total_predicted_clear_pixels": 288689230,
+  "clear_prediction_difference_vs_ground_truth": 26555894,
+  "clear_prediction_difference_percent_of_ground_truth": 10.13068173824332,
+  "binary_clear_metrics": {
+    "precision": 0.8493300702627528,
+    "recall": 0.9353729965882707,
+    "f1": 0.8902774110383852,
+    "tp": 245192444,
+    "fp": 43496786,
+    "fn": 16940892
+  },
+  "total_inference_seconds": 4781.31398856206,
+  "total_wall_seconds": 5113.652181013998,
+  "mean_inference_ms_per_tile": 2705.8935985071084,
+  "output_csv": "/kaggle/working/ORBITRA/reports/stage3/s2cloudless_validation_predictions.csv",
+  "output_errors_csv": "/kaggle/working/ORBITRA/reports/stage3/s2cloudless_validation_errors.csv"
+}

@@ -1,0 +1,18 @@
+{
+  "observations": 1060,
+  "unique_rois": 280,
+  "total_payload_bytes": 3452391979,
+  "total_valid_pixels": 583545975,
+  "total_invalid_pixels": 28560265,
+  "total_gt_clear_pixels": 353240288,
+  "total_tiles": 2335,
+  "dimension_counts": {
+    "512x512": 975,
+    "2048x2048": 85
+  },
+  "coverage_failures": 0,
+  "valid_count_mismatches": 0,
+  "clear_count_mismatches": 0,
+  "elapsed_seconds": 477.52,
+  "inference_run": false
+}

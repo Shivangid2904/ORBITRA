@@ -1,0 +1,23 @@
+{
+  "baseline": "RGB mean brightness threshold",
+  "input_bands": [
+    "B02",
+    "B03",
+    "B04"
+  ],
+  "reflectance_conversion": "DN * 0.0001",
+  "brightness_formula": "(B02 + B03 + B04) / 3",
+  "prediction_rule": "Clear if brightness <= threshold",
+  "threshold": 0.27239999175071716,
+  "threshold_selection_metric": "F1",
+  "calibration_split": "train",
+  "calibration_seed": 42,
+  "training_scenes_requested": 200,
+  "training_scenes_successful": 200,
+  "calibration_pixels": 2000000,
+  "calibration_precision": 0.6759507696588458,
+  "calibration_recall": 0.8812518472033847,
+  "calibration_f1": 0.7650678953785872,
+  "validation_labels_used_for_threshold": false,
+  "useful_class_id": 0
+}

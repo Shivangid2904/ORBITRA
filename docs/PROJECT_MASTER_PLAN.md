@@ -3,161 +3,73 @@
 **ORBITRA: Satellite Image Triage under Limited Downlink**
 *Resource-Aware Satellite Image Triage and Mission Prioritisation System*
 
-> **Status of this document:** authoritative project specification. Everything described as *planned* has not been implemented. The repository currently contains documentation only.
+> **Status of this document:** updated project specification reflecting confirmed Stage 1–3 outcomes. Stage 1 is complete; Stage 2 core training/evaluation/FP32 export are complete (INT8 investigated and rejected); Stage 3 research computations and held-out test evaluation are complete (code/report archival pending); Stage 4 (backend + frontend) is planned and not started.
 
 ---
 
-## 1. Project overview
+## 1. Project Overview
 
-ORBITRA is a software-only research prototype that investigates whether lightweight AI-based satellite image segmentation can improve the prioritisation and delivery of useful Earth-observation information under limited downlink bandwidth.
-
-The system analyses satellite imagery, identifies clear and cloudy regions, optimises segmentation models for efficient CPU inference, and simulates the selection of observations under constrained transmission budgets.
+ORBITRA is an **offline, software-based research simulation** investigating whether lightweight AI-based satellite image segmentation can improve the prioritisation and delivery of useful Earth-observation imagery under constrained downlink bandwidth.
 
 **Central research question:**
 
 > Can lightweight AI-based satellite image segmentation improve useful information delivery under limited downlink bandwidth while maintaining acceptable segmentation quality and computational efficiency?
 
-ORBITRA is **not** a satellite operating system, a spacecraft communication system, a real-time satellite control system, an autonomous spacecraft, or a physical hardware implementation. All experiments are offline software simulations.
+ORBITRA is **not** a deployed satellite system. It does **not** involve physical satellite hardware, actual satellite communication, RF transmission, ground-station integration, or real orbital control.
 
----
+## 2. Scope and Exclusions
 
-## 2. Problem statement
+**In scope:** offline dataset engineering, model training, ONNX export, INT8 investigation, baseline comparison, full-resolution downlink simulation, statistical evaluation, documentation, and a planned research dashboard (Stage 4).
 
-Earth-observation satellites acquire far more imagery than their downlink can transmit during a single ground-station contact. A large fraction of optical acquisitions is also contaminated by cloud cover of limited value to downstream users. The problem ORBITRA addresses is therefore a **triage problem**: given a queue of candidate observations — each with a real encoded size and a predicted composition — which subset maximises useful (clear-sky) information delivered per byte transmitted?
+**Out of scope:** physical satellites, ground stations, RF/link-budget modelling, real contact scheduling, onboard flight software, and claims of deployment readiness.
 
-## 3. Motivation
+## 3. Dataset
 
-- Downlink bandwidth is among the most constrained resources in EO missions.
-- Cloud-contaminated imagery consumes scarce transmission budget.
-- Prior work (e.g., ESA Φ-sat-1) demonstrated onboard AI cloud detection; ORBITRA extends the idea from binary onboard filtering to resource-aware prioritisation under explicit bandwidth budgets.
-- A rigorous, reproducible offline benchmark is needed before any such capability could be considered for deployment.
+- **Dataset:** CloudSEN12+ L1C expert-labelled subset (TACO format): <https://huggingface.co/datasets/isp-uv-es/cloudsen12plus-l1c-high-taco>
+- **Size:** 10,847 observations (`label_type == high`).
+- **Bands:** 13 Sentinel-2 L1C bands on a common 10 m stored grid (coarser native bands resampled nearest-neighbour).
+- **Classes:** `0` Clear · `1` Thick Cloud · `2` Thin Cloud · `3` Cloud Shadow · `255` Ignore / invalid.
+- **Official geographic ROI-based splits:** Train `9,175` · Validation `612` · Test `1,060`.
+- **Radiometric offset:** `DN × 0.0001` retained with no extra correction (35 observations carry `-1000` original product metadata; release already corrected stored TIFFs).
+- **Licence:** CC0-1.0.
 
-## 4. Research question
+## 4. Model, Baselines, and Optimisation
 
-See §1. Operationally, the question decomposes into three sub-questions:
+- **Proposed model:** U-Net + MobileNetV3-Large (`B02, B03, B04, B08`, 4 classes, 6,023,108 params, Decision 25 4-channel stem).
+- **Augmentation:** NumPy flips and `k·90°` rotations (`src/data/augment.py`).
+- **Selected deployable model:** **FP32** ONNX (`opset 17`, dynamic batch, fixed `512 × 512` spatial input, **22.98 MB**, SHA-256 `ffc57398cb5ea8fd5584582494315293d35efb51b8ada7c01922606100dc0654`).
+- **INT8 investigation:** static INT8 quantisation produced unacceptable accuracy degradation; **no INT8 model was selected for deployment**.
+- **Baselines:** Brightness (`B02, B03, B04`) and `s2cloudless` (official 10-band config; no explicit cloud-shadow class).
 
-1. Can a lightweight segmentation model (U-Net + MobileNetV3, INT8-quantised) achieve acceptable cloud/shadow segmentation quality on CPU within provisional resource targets?
-2. Do predicted useful-pixel fractions enable better observation selection than scheduling baselines (FIFO, Random) or simple heuristics?
-3. How close can a deployable prediction-based strategy get to an Oracle upper bound that uses ground truth?
+## 5. Downlink Simulation & Strategies
 
-## 5. Project objectives
+- **Useful-pixel definition:** Class `0` (Clear) only (explicit mission assumption).
+- **Cost denominator:** original compressed TACO TIFF payload byte sizes.
+- **Full-resolution tiling:** non-overlapping `512 × 512` tiles with full-image pre-tile validity masking (`612` val / `1,767` tiles; `1,060` test / `2,335` tiles).
+- **Ranking formula:** `Score = predicted clear pixels / original payload bytes` (greedy selection, skipping items exceeding remaining budget, deterministic `sample_id` tie-breaking).
+- **Strategies:** FIFO, Random (30 seeds), Brightness, `s2cloudless`, U-Net FP32, **Oracle Greedy** (ground-truth Clear px/byte; distinct from the fractional-knapsack upper bound), and All-Clear reference.
+- **Budgets:** 10%, 25%, 50%, 75%.
+- **Deferred:** non-uniform mission-priority experiment `Rᵢ = (Âᵢ × Vᵢ) / Bᵢ`.
 
-- Build and evaluate a four-class cloud segmentation pipeline on CloudSEN12+.
-- Quantise the model to INT8 via ONNX Runtime and benchmark size, latency, RAM and accuracy against FP32.
-- Implement a bandwidth-constrained downlink simulator using real encoded file sizes.
-- Compare six prioritisation strategies under identical experimental conditions.
-- Conduct a separate mission-priority experiment with non-uniform priorities.
-- Produce reproducible research results and a demonstration dashboard.
+## 6. Key Verified Outcomes
 
-## 6. Scope and exclusions
+- **Stage 2 held-out test (4-class):** mIoU **69.02%**, Pixel Accuracy **88.35%**, Clear **87.23%**, Thick **84.23%**, Thin **46.38%**, Shadow **58.24%**. (Best val checkpoint: Epoch 15, mIoU `0.7156399936824754`; stopped Epoch 20.)
+- **Stage 3 held-out test downlink (% GT Clear delivered):** U-Net FP32 delivers **18.23% / 42.36% / 76.19% / 94.85%** vs. `s2cloudless` **16.66% / 40.06% / 72.61% / 92.04%** and Oracle Greedy **18.67% / 43.05% / 78.04% / 96.63%** at 10/25/50/75% budgets.
+- **Test ROI-cluster bootstrap (280 ROIs, 1,000 resamples):** all four 95% CIs for U-Net minus `s2cloudless` exclude zero (`+1.2923`, `+2.1948`, `+3.2061`, `+2.8363` pp).
+- Full tables and caveats: [README.md](../README.md) and [EXPERIMENT_TRACKER.md](EXPERIMENT_TRACKER.md).
 
-**In scope:** offline simulation, dataset engineering, model training/quantisation, baseline comparison, downlink simulation, evaluation, documentation, and a research dashboard.
+## 7. Stage 4 Product Layer (Planned — Not Started)
 
-**Out of scope (explicit exclusions):**
+- **Backend:** Python + FastAPI (+ Pydantic).
+- **Frontend:** React + TypeScript + Vite with Plotly.js ("ORBITRA Mission Console"; **Streamlit rejected**).
 
-- No physical satellite, ground station, Jetson, Raspberry Pi or other edge hardware.
-- No real RF/link-budget or contact-scheduling model.
-- No onboard flight software or spacecraft integration.
-- No claims of deployment readiness.
+## 8. Four-Stage Development Roadmap
 
-Any change to scope must be recorded in [`DECISION_LOG.md`](DECISION_LOG.md).
+| Stage | Weeks | Focus | Status |
+|---|---|---|---|
+| 1 | 1–2 | Dataset & feasibility | **Completed** |
+| 2 | 3–5 | Model development & optimisation | **Core completed** (FP32 selected; INT8 rejected) |
+| 3 | 6–8 | Satellite downlink intelligence | **Research completed** (archival/organisation pending) |
+| 4 | 9–10 | Product development & demonstration | **Planned / not started** |
 
-## 7. Research contribution
-
-Planned contributions:
-
-- A reproducible benchmark for resource-aware satellite image triage under constrained downlink.
-- A fair-comparison protocol ensuring predictive strategies share an identical scoring formula.
-- An explicit Oracle upper bound (ground-truth 0/1 knapsack) quantifying the headroom available to prediction-based strategies.
-- An honest FP32-vs-INT8 efficiency/accuracy trade-off study for CPU inference.
-
-## 8. Dataset overview
-
-- **Dataset:** CloudSEN12+ expert-labelled subset (L1C), distributed in TACO format via Hugging Face: <https://huggingface.co/datasets/isp-uv-es/cloudsen12plus-l1c-high-taco>
-- **Size:** 10,847 samples.
-- **Bands:** all 13 Sentinel-2 L1C bands stored on a common 10 m grid (natively coarser bands resampled with nearest-neighbour; stored resolution ≠ native resolution).
-- **Labels:** four classes — `0` Clear, `1` Thick Cloud, `2` Thin Cloud, `3` Cloud Shadow.
-- **Splits:** official train/validation/test separation preserved.
-- **Licence:** CC0-1.0 for the TACO repackaging, subject to the dataset card.
-
-Full details: [`RESEARCH_METHODOLOGY.md`](RESEARCH_METHODOLOGY.md).
-
-## 9. Machine-learning approach
-
-- **Architecture:** U-Net with MobileNetV3 encoder, four output classes.
-- **Training:** FP32 baseline trained on GPU (Colab/Kaggle); inference evaluated on CPU.
-- **Optimisation:** ONNX export → INT8 quantisation via ONNX Runtime.
-- **Inputs:** U-Net uses B02, B03, B04, B08 (RGB + NIR); s2cloudless uses its official required bands; brightness baseline uses RGB.
-
-## 10. Baselines
-
-1. **Brightness threshold** — RGB brightness heuristic producing a predicted clear-pixel fraction.
-2. **s2cloudless** — Sentinel Hub's established pixel-based cloud detector.
-3. **U-Net + MobileNetV3** — the proposed deep-learning predictor (FP32 and INT8 variants evaluated separately).
-
-## 11. Model optimisation
-
-ONNX Runtime INT8 quantisation, compared against FP32 on model size, CPU latency, peak RAM, IoU, F1 and quantisation-related accuracy degradation. Provisional targets (256×256, batch 1, not yet measured): ≤ 25 MB model, ≤ 512 MB peak RAM, ≤ 1 s/patch CPU latency.
-
-## 12. Downlink simulation
-
-A simulated observation queue where each observation carries an image ID, acquisition timestamp, encoded image path, **actual encoded byte size**, predicted class fractions, mission priority and reserved ground-truth labels. All strategies share identical observation collections, encoding settings and cost denominators.
-
-## 13. Prioritisation strategies
-
-Six primary strategies: **FIFO, Random, Brightness, s2cloudless, Deep Learning, Oracle**.
-
-Predictive strategies share one ranking principle: `Score = predicted useful pixels / actual encoded bytes`. Oracle uses ground truth with 0/1 knapsack — an idealised, non-deployable upper bound. A separate experiment evaluates non-uniform mission priorities via `Rᵢ = (Âᵢ × Vᵢ) / Bᵢ`.
-
-## 14. Frontend and backend
-
-- **Backend:** Python + FastAPI (+ Pydantic) serving the ML pipeline and simulation results.
-- **Frontend:** React + TypeScript + Vite single-page application with Plotly.js visualisations ("ORBITRA Mission Console"). **Streamlit is explicitly rejected.**
-
-## 15. Expected outputs
-
-- Trained FP32 model and INT8 ONNX artefact.
-- Segmentation benchmark report (IoU, F1, per-class metrics, confusion matrix).
-- Efficiency benchmark (size, latency, RAM, quantisation degradation).
-- Downlink simulation results across budgets 10/25/50/75% and ≥ 30 random seeds.
-- Strategy comparison and mission-priority analysis.
-- ORBITRA Mission Console (backend + frontend), containerised with Docker.
-
-## 16. Evaluation criteria
-
-- Segmentation: IoU, precision, recall, F1, macro-averages, per-class and confusion-matrix analysis.
-- Efficiency: model size, CPU latency, peak RAM vs. provisional targets.
-- Triage: total useful pixels delivered, mission-weighted utility, useful pixels/MB, transmitted bytes, observations selected, % useful pixels delivered, gap to Oracle.
-
-## 17. Hardware and software requirements
-
-- **Development:** laptop, CPU inference benchmarking.
-- **Training:** Google Colab or Kaggle GPU.
-- **Stack:** Python, PyTorch, ONNX/ONNX Runtime, NumPy, Rasterio, OpenCV, Pandas, Albumentations, MLflow, FastAPI, Pydantic, React + TypeScript + Vite, Plotly.js, Pytest, Docker.
-
-## 18. Limitations
-
-Offline simulation only; dataset/annotation limits; segmentation uncertainty; simplified downlink assumptions; hardware-dependent inference figures; clear-sky usefulness is mission-dependent; Oracle requires ground truth. Full list in the [README](../README.md#limitations--honest-caveats).
-
-## 19. Four-stage development roadmap
-
-| Stage | Weeks | Focus |
-|---|---|---|
-| 1 | 1–2 | Dataset & feasibility |
-| 2 | 3–5 | Model development & optimisation |
-| 3 | 6–8 | Satellite downlink intelligence |
-| 4 | 9–10 | Product development & demonstration |
-
-Details: [`DEVELOPMENT_ROADMAP.md`](DEVELOPMENT_ROADMAP.md).
-
-## 20. Final project deliverables
-
-- Source code for the full pipeline (`src/`), tests, and Dockerfile.
-- Trained model artefacts and ONNX exports (distributed via release artifacts, not Git history).
-- Experiment logs (MLflow) and result reports under `experiments/` and `reports/`.
-- ORBITRA Mission Console (FastAPI backend + React frontend).
-- Final documentation set under `docs/`.
-
----
-
-*Companion documents: [Research Methodology](RESEARCH_METHODOLOGY.md) · [System Architecture](SYSTEM_ARCHITECTURE.md) · [Development Roadmap](DEVELOPMENT_ROADMAP.md) · [Experiment Tracker](EXPERIMENT_TRACKER.md) · [Decision Log](DECISION_LOG.md)*
+See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md), [RESEARCH_METHODOLOGY.md](RESEARCH_METHODOLOGY.md), [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md), [EXPERIMENT_TRACKER.md](EXPERIMENT_TRACKER.md), and [DECISION_LOG.md](DECISION_LOG.md).

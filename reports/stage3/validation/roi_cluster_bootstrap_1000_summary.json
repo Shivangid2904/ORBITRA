@@ -1,0 +1,65 @@
+{
+  "analysis": "Paired ROI-level cluster bootstrap",
+  "comparison": "U-Net FP32 vs s2cloudless",
+  "validation_observations": 612,
+  "unique_roi_clusters": 184,
+  "bootstrap_resamples": 1000,
+  "random_seed": 42,
+  "budgets": [
+    0.1,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "resampling_unit": "ml:roi_id",
+  "sampling": "ROI clusters sampled with replacement; all observations retained",
+  "selection_method": "Descending predicted Clear pixels per payload byte; skip observations that do not fit remaining budget",
+  "evaluation_metric": "Ground-truth Clear pixels delivered as percentage of all ground-truth Clear pixels in each resample",
+  "confidence_interval": "Percentile 95% interval",
+  "results": [
+    {
+      "budget_fraction": 0.1,
+      "mean_unet_percent": 18.503791315861896,
+      "mean_s2cloudless_percent": 17.98677694480681,
+      "mean_difference_percentage_points": 0.5170143710550867,
+      "ci95_difference_lower": -0.1916189605952157,
+      "ci95_difference_upper": 1.268930052523651,
+      "bootstrap_probability_unet_better": 0.906,
+      "bootstrap_resamples": 1000,
+      "roi_clusters_sampled": 184
+    },
+    {
+      "budget_fraction": 0.25,
+      "mean_unet_percent": 41.67778986252961,
+      "mean_s2cloudless_percent": 40.91781351251885,
+      "mean_difference_percentage_points": 0.7599763500107533,
+      "ci95_difference_lower": -1.9431304864790846,
+      "ci95_difference_upper": 2.409987315433372,
+      "bootstrap_probability_unet_better": 0.788,
+      "bootstrap_resamples": 1000,
+      "roi_clusters_sampled": 184
+    },
+    {
+      "budget_fraction": 0.5,
+      "mean_unet_percent": 75.02905068858114,
+      "mean_s2cloudless_percent": 73.27251997412979,
+      "mean_difference_percentage_points": 1.7565307144513342,
+      "ci95_difference_lower": -1.2936395769474724,
+      "ci95_difference_upper": 4.387812695794274,
+      "bootstrap_probability_unet_better": 0.885,
+      "bootstrap_resamples": 1000,
+      "roi_clusters_sampled": 184
+    },
+    {
+      "budget_fraction": 0.75,
+      "mean_unet_percent": 95.73410748521908,
+      "mean_s2cloudless_percent": 93.47168593769015,
+      "mean_difference_percentage_points": 2.2624215475289238,
+      "ci95_difference_lower": 0.3221567232523409,
+      "ci95_difference_upper": 4.801776421853734,
+      "bootstrap_probability_unet_better": 0.997,
+      "bootstrap_resamples": 1000,
+      "roi_clusters_sampled": 184
+    }
+  ]
+}

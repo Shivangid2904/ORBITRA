@@ -1,0 +1,65 @@
+{
+  "experiment": "ORBITRA full-image validation inference",
+  "split": "validation",
+  "test_set_used": false,
+  "observations_expected": 612,
+  "observations_processed": 612,
+  "observations_failed": 0,
+  "model": {
+    "path": "/kaggle/working/ORBITRA/artifacts/onnx/orbitra_fp32.onnx",
+    "sha256": "ffc57398cb5ea8fd5584582494315293d35efb51b8ada7c01922606100dc0654",
+    "format": "ONNX",
+    "precision": "FP32",
+    "input_bands": [
+      "B02",
+      "B03",
+      "B04",
+      "B08"
+    ],
+    "mean": [
+      0.20501194894313812,
+      0.20554593205451965,
+      0.23294343054294586,
+      0.30139654874801636
+    ],
+    "std": [
+      0.1401437520980835,
+      0.13861095905303955,
+      0.16190741956233978,
+      0.15073558688163757
+    ]
+  },
+  "brightness_threshold": 0.27239999175071716,
+  "total_tiles_processed": 1767,
+  "total_payload_bytes": 2520116887,
+  "total_valid_pixels": 427080613,
+  "total_ground_truth_clear_pixels": 262133336,
+  "total_unet_predicted_clear_pixels": 271011120,
+  "total_brightness_predicted_clear_pixels": 298330761,
+  "unet_inference_seconds": 235.380078716953,
+  "unet_mean_inference_ms_per_tile": 133.20887307128072,
+  "unet_clear_metrics": {
+    "tp": 251991886,
+    "fp": 19019234,
+    "fn": 10141450,
+    "tn": 145928043,
+    "precision": 0.9298212043845285,
+    "recall": 0.9613118645848233,
+    "f1": 0.9453043473080773,
+    "precision_percent": 92.98212043845285,
+    "recall_percent": 96.13118645848233,
+    "f1_percent": 94.53043473080773
+  },
+  "brightness_clear_metrics": {
+    "tp": 213591405,
+    "fp": 84739356,
+    "fn": 48541931,
+    "tn": 80207921,
+    "precision": 0.7159550167875581,
+    "recall": 0.8148196954240112,
+    "f1": 0.7621947815865179,
+    "precision_percent": 71.59550167875581,
+    "recall_percent": 81.48196954240112,
+    "f1_percent": 76.21947815865178
+  }
+}

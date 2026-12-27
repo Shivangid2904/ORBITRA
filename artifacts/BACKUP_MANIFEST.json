@@ -1,0 +1,41 @@
+{
+  "project": "ORBITRA",
+  "backup_created_utc": "2026-12-26T14:04:40.533985+00:00",
+  "artifacts": [
+    {
+      "filename": "orbitra_fp32.onnx",
+      "relative_path": "artifacts/onnx/orbitra_fp32.onnx",
+      "size_bytes": 24093556,
+      "sha256": "ffc57398cb5ea8fd5584582494315293d35efb51b8ada7c01922606100dc0654",
+      "status": "preserved"
+    },
+    {
+      "filename": "orbitra_fp32_metadata.json",
+      "relative_path": "artifacts/onnx/orbitra_fp32_metadata.json",
+      "size_bytes": 463,
+      "sha256": "776ae5bd7081dc2f5809489da62024d305b7a57a53ed212405f5a5f02589dbf8",
+      "status": "preserved"
+    },
+    {
+      "filename": "orbitra_int8.onnx",
+      "relative_path": "artifacts/onnx/orbitra_int8.onnx",
+      "size_bytes": 9993181,
+      "sha256": "99b31699107d6fb25dca7dfe8a25e31a02caaf34efd6a6a7a477e1799edc0579",
+      "status": "failed experimental candidate; retain for comparison"
+    },
+    {
+      "filename": "orbitra_int8_metadata.json",
+      "relative_path": "artifacts/onnx/orbitra_int8_metadata.json",
+      "size_bytes": 743,
+      "sha256": "b48fa7e6b23458da2fb751c46b6eefb0bc3213b30a7d4f9e2239a4fb59b9ef37",
+      "status": "preserved"
+    },
+    {
+      "filename": "int8_validation_comparison.json",
+      "relative_path": "reports/int8_validation_comparison.json",
+      "size_bytes": 1622,
+      "sha256": "209a77e7277284b1fc7216f984ec078721400970b1009ffe1d86fb1050a35c7a",
+      "status": "preserved"
+    }
+  ]
+}

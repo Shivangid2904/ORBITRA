@@ -1,0 +1,50 @@
+{
+  "evaluation": "ORBITRA final untouched test evaluation",
+  "dataset": "CloudSEN12+ L1C expert-labelled subset",
+  "split": "test",
+  "observations": 1060,
+  "unique_rois": 280,
+  "model": "artifacts/onnx/orbitra_fp32.onnx",
+  "model_precision": "FP32",
+  "model_input_bands": [
+    "B02",
+    "B03",
+    "B04",
+    "B08"
+  ],
+  "crop_size": 512,
+  "large_image_processing": "Full-image non-overlapping 512x512 tiling",
+  "brightness_bands": [
+    "B02",
+    "B03",
+    "B04"
+  ],
+  "brightness_threshold": 0.27239999175071716,
+  "s2cloudless": {
+    "version": "1.7.3",
+    "threshold": 0.4,
+    "all_bands": false,
+    "average_over": 1,
+    "dilation_size": 1,
+    "additional_radiometric_offset_correction": false
+  },
+  "radiometric_preprocessing": "Existing DN * 0.0001; no additional offset correction",
+  "useful_class": 0,
+  "class_names": {
+    "0": "Clear",
+    "1": "Thick Cloud",
+    "2": "Thin Cloud",
+    "3": "Cloud Shadow"
+  },
+  "budgets": [
+    0.1,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "random_seeds": 30,
+  "bootstrap_resamples": 1000,
+  "bootstrap_unit": "ROI cluster",
+  "git_commit": "7d1e678372565e92f3339459d70540becb4eb719",
+  "test_tuning": false
+}

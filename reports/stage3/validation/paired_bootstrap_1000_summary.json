@@ -1,0 +1,65 @@
+{
+  "analysis": "Paired observation-level bootstrap",
+  "bootstrap_resamples": 1000,
+  "random_seed": 42,
+  "observation_count": 612,
+  "budgets": [
+    0.1,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "selection_rule": "Rank by predicted Clear pixels / payload bytes; skip observations that do not fit and continue.",
+  "comparison": "U-Net FP32 versus s2cloudless",
+  "confidence_interval": "Percentile 95% CI",
+  "results": [
+    {
+      "budget_fraction": 0.1,
+      "mean_unet_percent": 18.486226077631205,
+      "mean_s2cloudless_percent": 17.96627787202839,
+      "mean_difference_percentage_points": 0.5199482056028149,
+      "ci95_difference_percentage_points_lower": -0.15994676266924993,
+      "ci95_difference_percentage_points_upper": 1.2794670468431868,
+      "mean_difference_clear_pixels": 1337503.362,
+      "ci95_difference_clear_pixels_lower": -429254.45,
+      "ci95_difference_clear_pixels_upper": 3169439.9499999993,
+      "bootstrap_probability_unet_better": 0.911
+    },
+    {
+      "budget_fraction": 0.25,
+      "mean_unet_percent": 41.71119373712726,
+      "mean_s2cloudless_percent": 40.88795588232181,
+      "mean_difference_percentage_points": 0.8232378548054469,
+      "ci95_difference_percentage_points_lower": -1.7052497717339512,
+      "ci95_difference_percentage_points_upper": 2.5411402668647076,
+      "mean_difference_clear_pixels": 2133190.512,
+      "ci95_difference_clear_pixels_lower": -4562371.1,
+      "ci95_difference_clear_pixels_upper": 6281073.049999999,
+      "bootstrap_probability_unet_better": 0.809
+    },
+    {
+      "budget_fraction": 0.5,
+      "mean_unet_percent": 75.0927269279795,
+      "mean_s2cloudless_percent": 73.28204440880822,
+      "mean_difference_percentage_points": 1.8106825191712783,
+      "ci95_difference_percentage_points_lower": -1.0280805342591028,
+      "ci95_difference_percentage_points_upper": 4.383568413845205,
+      "mean_difference_clear_pixels": 4732508.373,
+      "ci95_difference_clear_pixels_lower": -2727082.85,
+      "ci95_difference_clear_pixels_upper": 11412315.075,
+      "bootstrap_probability_unet_better": 0.916
+    },
+    {
+      "budget_fraction": 0.75,
+      "mean_unet_percent": 95.79194880893482,
+      "mean_s2cloudless_percent": 93.61533052596232,
+      "mean_difference_percentage_points": 2.1766182829724867,
+      "ci95_difference_percentage_points_lower": 0.3536773671127847,
+      "ci95_difference_percentage_points_upper": 4.535736706424897,
+      "mean_difference_clear_pixels": 5739845.046,
+      "ci95_difference_clear_pixels_lower": 894873.5000000001,
+      "ci95_difference_clear_pixels_upper": 12160066.15,
+      "bootstrap_probability_unet_better": 0.995
+    }
+  ]
+}

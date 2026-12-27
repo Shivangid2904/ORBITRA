@@ -1,0 +1,431 @@
+{
+  "project": "ORBITRA",
+  "evaluation": "Frozen test split",
+  "inference_rerun": false,
+  "observations": 1060,
+  "unique_rois": 280,
+  "total_payload_bytes": 3452391979,
+  "total_valid_pixels": 583545975,
+  "total_ground_truth_clear_pixels": 353240288,
+  "prediction_count_summary": [
+    {
+      "method": "Brightness",
+      "predicted_clear_pixels": 412589076,
+      "ground_truth_clear_pixels": 353240288,
+      "valid_pixels": 583545975,
+      "predicted_clear_fraction_of_valid": 0.707037823369444
+    },
+    {
+      "method": "s2cloudless",
+      "predicted_clear_pixels": 403128205,
+      "ground_truth_clear_pixels": 353240288,
+      "valid_pixels": 583545975,
+      "predicted_clear_fraction_of_valid": 0.690825097371291
+    },
+    {
+      "method": "U-Net",
+      "predicted_clear_pixels": 362035777,
+      "ground_truth_clear_pixels": 353240288,
+      "valid_pixels": 583545975,
+      "predicted_clear_fraction_of_valid": 0.620406604638135
+    }
+  ],
+  "budgets": [
+    0.1,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "random_seeds": 30,
+  "roi_bootstrap_resamples": 1000,
+  "roi_bootstrap_summary": [
+    {
+      "budget_fraction": 0.1,
+      "mean_difference_pp": 1.292319368927237,
+      "ci_2_5_pp": 0.404810463856596,
+      "ci_97_5_pp": 2.811634815991449,
+      "probability_unet_better": 0.998,
+      "resamples": 1000,
+      "bootstrap_unit": "ROI cluster"
+    },
+    {
+      "budget_fraction": 0.25,
+      "mean_difference_pp": 2.1947719146712563,
+      "ci_2_5_pp": 0.8490960151698618,
+      "ci_97_5_pp": 3.860229955554125,
+      "probability_unet_better": 1.0,
+      "resamples": 1000,
+      "bootstrap_unit": "ROI cluster"
+    },
+    {
+      "budget_fraction": 0.5,
+      "mean_difference_pp": 3.2060629294383496,
+      "ci_2_5_pp": 1.627402980089298,
+      "ci_97_5_pp": 5.085844272489802,
+      "probability_unet_better": 1.0,
+      "resamples": 1000,
+      "bootstrap_unit": "ROI cluster"
+    },
+    {
+      "budget_fraction": 0.75,
+      "mean_difference_pp": 2.836258062414458,
+      "ci_2_5_pp": 1.18454035488914,
+      "ci_97_5_pp": 4.906762396417884,
+      "probability_unet_better": 1.0,
+      "resamples": 1000,
+      "bootstrap_unit": "ROI cluster"
+    }
+  ],
+  "simulation_results": [
+    {
+      "strategy": "FIFO",
+      "budget_fraction": 0.1,
+      "seed": null,
+      "images_selected": 59,
+      "bytes_used": 345162268,
+      "true_clear_pixels_delivered": 31918107,
+      "percent_of_all_gt_clear_delivered": 9.03580596106863,
+      "clear_pixels_per_MB": 92472.75834912523,
+      "fractional_upper_bound_clear_pixels": 65954298.82885842,
+      "gap_to_fractional_upper_bound_percent": 51.605721587879
+    },
+    {
+      "strategy": "Brightness",
+      "budget_fraction": 0.1,
+      "seed": null,
+      "images_selected": 188,
+      "bytes_used": 344643589,
+      "true_clear_pixels_delivered": 45950314,
+      "percent_of_all_gt_clear_delivered": 13.008231382712495,
+      "clear_pixels_per_MB": 133327.05283544384,
+      "fractional_upper_bound_clear_pixels": 65954298.82885842,
+      "gap_to_fractional_upper_bound_percent": 30.330069736266594
+    },
+    {
+      "strategy": "s2cloudless",
+      "budget_fraction": 0.1,
+      "seed": null,
+      "images_selected": 158,
+      "bytes_used": 345228765,
+      "true_clear_pixels_delivered": 58861361,
+      "percent_of_all_gt_clear_delivered": 16.663263789435025,
+      "clear_pixels_per_MB": 170499.58452911652,
+      "fractional_upper_bound_clear_pixels": 65954298.82885842,
+      "gap_to_fractional_upper_bound_percent": 10.754322242532723
+    },
+    {
+      "strategy": "U-Net",
+      "budget_fraction": 0.1,
+      "seed": null,
+      "images_selected": 119,
+      "bytes_used": 345049276,
+      "true_clear_pixels_delivered": 64396489,
+      "percent_of_all_gt_clear_delivered": 18.230222086105876,
+      "clear_pixels_per_MB": 186629.83370525893,
+      "fractional_upper_bound_clear_pixels": 65954298.82885842,
+      "gap_to_fractional_upper_bound_percent": 2.3619534382447225
+    },
+    {
+      "strategy": "Oracle Greedy",
+      "budget_fraction": 0.1,
+      "seed": null,
+      "images_selected": 116,
+      "bytes_used": 345227104,
+      "true_clear_pixels_delivered": 65941432,
+      "percent_of_all_gt_clear_delivered": 18.667585278381384,
+      "clear_pixels_per_MB": 191008.84964119157,
+      "fractional_upper_bound_clear_pixels": 65954298.82885842,
+      "gap_to_fractional_upper_bound_percent": 0.01950870388571298
+    },
+    {
+      "strategy": "All-Clear",
+      "budget_fraction": 0.1,
+      "seed": null,
+      "images_selected": 135,
+      "bytes_used": 343919095,
+      "true_clear_pixels_delivered": 34329609,
+      "percent_of_all_gt_clear_delivered": 9.7184863013134,
+      "clear_pixels_per_MB": 99818.85129117357,
+      "fractional_upper_bound_clear_pixels": 65954298.82885842,
+      "gap_to_fractional_upper_bound_percent": 47.94939888743231
+    },
+    {
+      "strategy": "FIFO",
+      "budget_fraction": 0.25,
+      "seed": null,
+      "images_selected": 271,
+      "bytes_used": 863083801,
+      "true_clear_pixels_delivered": 84100829,
+      "percent_of_all_gt_clear_delivered": 23.808391017957725,
+      "clear_pixels_per_MB": 97442.25172869395,
+      "fractional_upper_bound_clear_pixels": 152078247.3736308,
+      "gap_to_fractional_upper_bound_percent": 44.69897539430584
+    },
+    {
+      "strategy": "Brightness",
+      "budget_fraction": 0.25,
+      "seed": null,
+      "images_selected": 350,
+      "bytes_used": 862556018,
+      "true_clear_pixels_delivered": 119800139,
+      "percent_of_all_gt_clear_delivered": 33.91463065504012,
+      "clear_pixels_per_MB": 138889.6912200316,
+      "fractional_upper_bound_clear_pixels": 152078247.3736308,
+      "gap_to_fractional_upper_bound_percent": 21.224671464242274
+    },
+    {
+      "strategy": "s2cloudless",
+      "budget_fraction": 0.25,
+      "seed": null,
+      "images_selected": 268,
+      "bytes_used": 863085850,
+      "true_clear_pixels_delivered": 141493926,
+      "percent_of_all_gt_clear_delivered": 40.0559989352064,
+      "clear_pixels_per_MB": 163939.5733344487,
+      "fractional_upper_bound_clear_pixels": 152078247.3736308,
+      "gap_to_fractional_upper_bound_percent": 6.959786528593328
+    },
+    {
+      "strategy": "U-Net",
+      "budget_fraction": 0.25,
+      "seed": null,
+      "images_selected": 226,
+      "bytes_used": 862762205,
+      "true_clear_pixels_delivered": 149621953,
+      "percent_of_all_gt_clear_delivered": 42.35698986860751,
+      "clear_pixels_per_MB": 173422.00682052362,
+      "fractional_upper_bound_clear_pixels": 152078247.3736308,
+      "gap_to_fractional_upper_bound_percent": 1.6151516841169848
+    },
+    {
+      "strategy": "Oracle Greedy",
+      "budget_fraction": 0.25,
+      "seed": null,
+      "images_selected": 214,
+      "bytes_used": 863040015,
+      "true_clear_pixels_delivered": 152055427,
+      "percent_of_all_gt_clear_delivered": 43.045890337401154,
+      "clear_pixels_per_MB": 176185.83652810118,
+      "fractional_upper_bound_clear_pixels": 152078247.3736308,
+      "gap_to_fractional_upper_bound_percent": 0.015005679000709461
+    },
+    {
+      "strategy": "All-Clear",
+      "budget_fraction": 0.25,
+      "seed": null,
+      "images_selected": 311,
+      "bytes_used": 861734916,
+      "true_clear_pixels_delivered": 79280796,
+      "percent_of_all_gt_clear_delivered": 22.443871408008818,
+      "clear_pixels_per_MB": 92001.37365676848,
+      "fractional_upper_bound_clear_pixels": 152078247.3736308,
+      "gap_to_fractional_upper_bound_percent": 47.86841815370192
+    },
+    {
+      "strategy": "FIFO",
+      "budget_fraction": 0.5,
+      "seed": null,
+      "images_selected": 552,
+      "bytes_used": 1726041280,
+      "true_clear_pixels_delivered": 168351850,
+      "percent_of_all_gt_clear_delivered": 47.659300402336896,
+      "clear_pixels_per_MB": 97536.39843422516,
+      "fractional_upper_bound_clear_pixels": 275765617.35533226,
+      "gap_to_fractional_upper_bound_percent": 38.95110941873744
+    },
+    {
+      "strategy": "Brightness",
+      "budget_fraction": 0.5,
+      "seed": null,
+      "images_selected": 637,
+      "bytes_used": 1725582159,
+      "true_clear_pixels_delivered": 229860782,
+      "percent_of_all_gt_clear_delivered": 65.07207411177289,
+      "clear_pixels_per_MB": 133207.67185794716,
+      "fractional_upper_bound_clear_pixels": 275765617.35533226,
+      "gap_to_fractional_upper_bound_percent": 16.64632298818547
+    },
+    {
+      "strategy": "s2cloudless",
+      "budget_fraction": 0.5,
+      "seed": null,
+      "images_selected": 493,
+      "bytes_used": 1726175664,
+      "true_clear_pixels_delivered": 256486750,
+      "percent_of_all_gt_clear_delivered": 72.60971036236954,
+      "clear_pixels_per_MB": 148586.70258718234,
+      "fractional_upper_bound_clear_pixels": 275765617.35533226,
+      "gap_to_fractional_upper_bound_percent": 6.991033740979702
+    },
+    {
+      "strategy": "U-Net",
+      "budget_fraction": 0.5,
+      "seed": null,
+      "images_selected": 395,
+      "bytes_used": 1725743762,
+      "true_clear_pixels_delivered": 269130907,
+      "percent_of_all_gt_clear_delivered": 76.18918796714377,
+      "clear_pixels_per_MB": 155950.6764133388,
+      "fractional_upper_bound_clear_pixels": 275765617.35533226,
+      "gap_to_fractional_upper_bound_percent": 2.4059237039631496
+    },
+    {
+      "strategy": "Oracle Greedy",
+      "budget_fraction": 0.5,
+      "seed": null,
+      "images_selected": 416,
+      "bytes_used": 1725305075,
+      "true_clear_pixels_delivered": 275657631,
+      "percent_of_all_gt_clear_delivered": 78.0368605633115,
+      "clear_pixels_per_MB": 159773.26850441218,
+      "fractional_upper_bound_clear_pixels": 275765617.35533226,
+      "gap_to_fractional_upper_bound_percent": 0.03915874515752691
+    },
+    {
+      "strategy": "All-Clear",
+      "budget_fraction": 0.5,
+      "seed": null,
+      "images_selected": 551,
+      "bytes_used": 1725474591,
+      "true_clear_pixels_delivered": 176278827,
+      "percent_of_all_gt_clear_delivered": 49.903375404336664,
+      "clear_pixels_per_MB": 102162.51686316487,
+      "fractional_upper_bound_clear_pixels": 275765617.35533226,
+      "gap_to_fractional_upper_bound_percent": 36.076575212471305
+    },
+    {
+      "strategy": "FIFO",
+      "budget_fraction": 0.75,
+      "seed": null,
+      "images_selected": 839,
+      "bytes_used": 2588953319,
+      "true_clear_pixels_delivered": 250015170,
+      "percent_of_all_gt_clear_delivered": 70.77764866956512,
+      "clear_pixels_per_MB": 96569.97990854851,
+      "fractional_upper_bound_clear_pixels": 341348984.23596936,
+      "gap_to_fractional_upper_bound_percent": 26.75672653322785
+    },
+    {
+      "strategy": "Brightness",
+      "budget_fraction": 0.75,
+      "seed": null,
+      "images_selected": 868,
+      "bytes_used": 2588978139,
+      "true_clear_pixels_delivered": 290824566,
+      "percent_of_all_gt_clear_delivered": 82.33052001135273,
+      "clear_pixels_per_MB": 112331.79671124292,
+      "fractional_upper_bound_clear_pixels": 341348984.23596936,
+      "gap_to_fractional_upper_bound_percent": 14.80139697765809
+    },
+    {
+      "strategy": "s2cloudless",
+      "budget_fraction": 0.75,
+      "seed": null,
+      "images_selected": 778,
+      "bytes_used": 2589100032,
+      "true_clear_pixels_delivered": 325107505,
+      "percent_of_all_gt_clear_delivered": 92.03579434291481,
+      "clear_pixels_per_MB": 125567.7652395935,
+      "fractional_upper_bound_clear_pixels": 341348984.23596936,
+      "gap_to_fractional_upper_bound_percent": 4.758027703618968
+    },
+    {
+      "strategy": "U-Net",
+      "budget_fraction": 0.75,
+      "seed": null,
+      "images_selected": 756,
+      "bytes_used": 2588829958,
+      "true_clear_pixels_delivered": 335058191,
+      "percent_of_all_gt_clear_delivered": 94.85276803986753,
+      "clear_pixels_per_MB": 129424.56493312877,
+      "fractional_upper_bound_clear_pixels": 341348984.23596936,
+      "gap_to_fractional_upper_bound_percent": 1.84292132875387
+    },
+    {
+      "strategy": "Oracle Greedy",
+      "budget_fraction": 0.75,
+      "seed": null,
+      "images_selected": 769,
+      "bytes_used": 2589054061,
+      "true_clear_pixels_delivered": 341324511,
+      "percent_of_all_gt_clear_delivered": 96.62672197798683,
+      "clear_pixels_per_MB": 131833.6747546192,
+      "fractional_upper_bound_clear_pixels": 341348984.23596936,
+      "gap_to_fractional_upper_bound_percent": 0.00716956460970356
+    },
+    {
+      "strategy": "All-Clear",
+      "budget_fraction": 0.75,
+      "seed": null,
+      "images_selected": 816,
+      "bytes_used": 2588520070,
+      "true_clear_pixels_delivered": 264942418,
+      "percent_of_all_gt_clear_delivered": 75.00345430586898,
+      "clear_pixels_per_MB": 102352.85446328411,
+      "fractional_upper_bound_clear_pixels": 341348984.23596936,
+      "gap_to_fractional_upper_bound_percent": 22.383709858398365
+    }
+  ],
+  "random_summary": [
+    {
+      "budget_fraction": 0.1,
+      "random_mean_clear_pixels": 35284551.56666667,
+      "random_std_clear_pixels": 4569998.9438615665,
+      "random_mean_percent": 9.988824255138946,
+      "random_std_percent": 1.2937366147378884,
+      "random_mean_images": 114.06666666666666
+    },
+    {
+      "budget_fraction": 0.25,
+      "random_mean_clear_pixels": 88391402.76666667,
+      "random_std_clear_pixels": 5907666.505691539,
+      "random_mean_percent": 25.023024204607903,
+      "random_std_percent": 1.6724214950508545,
+      "random_mean_images": 267.73333333333335
+    },
+    {
+      "budget_fraction": 0.5,
+      "random_mean_clear_pixels": 176463520.93333334,
+      "random_std_clear_pixels": 8208857.785977534,
+      "random_mean_percent": 49.9556610409437,
+      "random_std_percent": 2.323873596767519,
+      "random_mean_images": 534.4666666666667
+    },
+    {
+      "budget_fraction": 0.75,
+      "random_mean_clear_pixels": 264463681.66666666,
+      "random_std_clear_pixels": 5866860.233424119,
+      "random_mean_percent": 74.86792720162957,
+      "random_std_percent": 1.660869508017192,
+      "random_mean_images": 806.6666666666666
+    }
+  ],
+  "fractional_upper_bounds": [
+    {
+      "budget_fraction": 0.1,
+      "budget_bytes": 345239197,
+      "fractional_upper_bound_clear_pixels": 65954298.82885842,
+      "fractional_upper_bound_percent": 18.671227792923332
+    },
+    {
+      "budget_fraction": 0.25,
+      "budget_bytes": 863097994,
+      "fractional_upper_bound_clear_pixels": 152078247.3736308,
+      "fractional_upper_bound_percent": 43.05235063493969
+    },
+    {
+      "budget_fraction": 0.5,
+      "budget_bytes": 1726195989,
+      "fractional_upper_bound_clear_pixels": 275765617.35533226,
+      "fractional_upper_bound_percent": 78.06743078958543
+    },
+    {
+      "budget_fraction": 0.75,
+      "budget_bytes": 2589293984,
+      "fractional_upper_bound_clear_pixels": 341348984.23596936,
+      "fractional_upper_bound_percent": 96.63365018997192
+    }
+  ],
+  "important_metric_limitation": "Pixel-level TP, FP, FN, precision, recall and F1 cannot be reconstructed from per-observation predicted Clear counts alone. No such metrics are reported by this cell.",
+  "elapsed_seconds": 216.4
+}

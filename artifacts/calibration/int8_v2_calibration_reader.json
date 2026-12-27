@@ -1,0 +1,25 @@
+{
+  "project": "ORBITRA",
+  "experiment": "INT8_V2",
+  "dataset_split": "train",
+  "num_calibration_samples": 100,
+  "sample_indices_file": "/kaggle/working/ORBITRA/artifacts/calibration/int8_v2_calibration_selection.json",
+  "normalization_file": "/kaggle/working/ORBITRA/configs/normalization.json",
+  "input_name": "input",
+  "input_shape": [
+    1,
+    4,
+    512,
+    512
+  ],
+  "input_dtype": "float32",
+  "normalization_channels": [
+    "B02",
+    "B03",
+    "B04",
+    "B08"
+  ],
+  "crop_size": 512,
+  "augmentation": false,
+  "reader_verified": true
+}

@@ -1,0 +1,18 @@
+{
+  "observations": 1060,
+  "completed": {
+    "brightness": 1060,
+    "s2cloudless": 1060,
+    "unet": 1060
+  },
+  "new_predictions_this_run": {
+    "brightness": 1060,
+    "s2cloudless": 1060,
+    "unet": 1060
+  },
+  "elapsed_minutes_this_run": 119.12678935380002,
+  "brightness_threshold": 0.27239999175071716,
+  "s2cloudless_threshold": 0.4,
+  "model": "orbitra_fp32.onnx",
+  "test_tuning": false
+}

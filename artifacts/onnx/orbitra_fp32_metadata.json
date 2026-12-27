@@ -1,0 +1,23 @@
+{
+    "project": "ORBITRA",
+    "model": "UNetMobileNetV3",
+    "checkpoint": "best.pt",
+    "checkpoint_epoch": 15,
+    "precision": "FP32",
+    "onnx_opset": 17,
+    "input_shape": [
+        "batch",
+        4,
+        512,
+        512
+    ],
+    "output_shape": [
+        "batch",
+        4,
+        512,
+        512
+    ],
+    "parameters": 6023108,
+    "onnx_size_mb": 22.98,
+    "sha256": "ffc57398cb5ea8fd5584582494315293d35efb51b8ada7c01922606100dc0654"
+}

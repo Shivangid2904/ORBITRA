@@ -1,0 +1,38 @@
+{
+  "project": "ORBITRA",
+  "experiment": "INT8_V2",
+  "source_model": "orbitra_fp32_preprocessed.onnx",
+  "checkpoint": "best.pt",
+  "checkpoint_epoch": 15,
+  "precision": "INT8",
+  "quantization_format": "QDQ",
+  "activation_type": "QUInt8",
+  "weight_type": "QInt8",
+  "per_channel": true,
+  "reduce_range": true,
+  "calibration_method": "MinMax",
+  "calibration_split": "train",
+  "calibration_samples": 100,
+  "calibration_seed": 42,
+  "quantized_operators": [
+    "Conv"
+  ],
+  "input_shape": [
+    "batch",
+    4,
+    512,
+    512
+  ],
+  "output_shape": [
+    "batch",
+    4,
+    512,
+    512
+  ],
+  "onnxruntime_version": "1.32.0",
+  "fp32_size_mb": 22.9774,
+  "int8_size_mb": 9.5332,
+  "size_reduction_percent": 58.51,
+  "sha256": "87d26676e430d76ed6e5a1627994b41a59f68afafa8d4f107f02c57d2715aeb8",
+  "smoke_test": "passed"
+}

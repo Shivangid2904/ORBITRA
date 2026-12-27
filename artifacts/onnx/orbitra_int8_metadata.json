@@ -1,0 +1,33 @@
+{
+  "project": "ORBITRA",
+  "model": "UNetMobileNetV3",
+  "source_model": "orbitra_fp32.onnx",
+  "precision": "INT8 static QDQ",
+  "activation_type": "QUInt8",
+  "weight_type": "QInt8",
+  "quantized_operators": [
+    "Conv"
+  ],
+  "quantization_method": "MinMax",
+  "per_channel": true,
+  "calibration_dataset": "CloudSEN12+ validation",
+  "calibration_samples": 128,
+  "input_shape": [
+    "batch",
+    4,
+    512,
+    512
+  ],
+  "output_shape": [
+    "batch",
+    4,
+    512,
+    512
+  ],
+  "onnxruntime_version": "1.32.0",
+  "fp32_size_mb": 22.98,
+  "int8_size_mb": 9.53,
+  "size_reduction_percent": 58.52,
+  "sha256": "99b31699107d6fb25dca7dfe8a25e31a02caaf34efd6a6a7a477e1799edc0579",
+  "created_utc": "2026-12-26T13:50:51.700046+00:00"
+}

@@ -124,7 +124,7 @@ s2cloudless also accepts the full 13-band tensor (`all_bands=True`) and selects 
 - Two patch sizes (512², 2048²) mixed in one release — preprocessing must handle both.
 - Label noise acknowledged by the authors (IGARSS 2023 paper); thin cloud is the hardest class.
 - Resampling of 20 m/60 m bands to 10 m introduces interpolation artefacts relative to native acquisition.
-- Radiometric offset correction (PB 04.00) already applied by the repackaging; verify `radio_add_offset` handling in the loader.
+- Radiometric offset correction (PB 04.00) already applied by the repackaging; `ml:radio_add_offset` (−1000 on 35 observations: 29 train / 3 validation / 3 test) preserves the original product offset for traceability only — the loader applies **no** additional correction (audited 2026-12-27; see `RESEARCH_METHODOLOGY.md` → Radiometric offset handling).
 
 **Research concerns (not dataset defects):**
 - Geographic/temporal coverage skews toward the ROIs selected by the authors; global generalisation is not guaranteed.
@@ -135,7 +135,7 @@ s2cloudless also accepts the full 13-band tensor (`all_bands=True`) and selects 
 
 - Access via `huggingface_hub.snapshot_download` + TACO reader on **cloud compute** (Colab/Kaggle); the dataset (~34.5 GB for the TACO repo) will not be downloaded to the local laptop.
 - `data/raw/` and `data/processed/` are git-ignored; only small `data/samples/` examples may be committed.
-- Loader must: select `label_type == high` samples, assert label values ∈ {0,1,2,3}, apply per-record `radio_add_offset`, respect official splits, and mask zero-padded borders.
+- Loader must: select `label_type == high` samples, assert label values ∈ {0,1,2,3}, respect official splits, mask zero-padded borders, and convert DN→reflectance via ×10⁻⁴ **without** re-applying `radio_add_offset` (stored TIFF values are already corrected; see audit note above).
 
 ### 13.1 Reader implementation status (Task 1.3)
 

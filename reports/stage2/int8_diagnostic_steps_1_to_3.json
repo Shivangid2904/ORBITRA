@@ -1,0 +1,134 @@
+{
+  "experiment": "ORBITRA_INT8_DIAGNOSTIC",
+  "validation_indices_file": "/kaggle/working/ORBITRA/artifacts/calibration/int8_debug_fixed_50_validation_indices.json",
+  "int8_settings_recorded": {
+    "project": "ORBITRA",
+    "experiment": "INT8_V2",
+    "source_model": "orbitra_fp32_preprocessed.onnx",
+    "checkpoint": "best.pt",
+    "checkpoint_epoch": 15,
+    "precision": "INT8",
+    "quantization_format": "QDQ",
+    "activation_type": "QUInt8",
+    "weight_type": "QInt8",
+    "per_channel": true,
+    "reduce_range": true,
+    "calibration_method": "MinMax",
+    "calibration_split": "train",
+    "calibration_samples": 100,
+    "calibration_seed": 42,
+    "quantized_operators": [
+      "Conv"
+    ],
+    "input_shape": [
+      "batch",
+      4,
+      512,
+      512
+    ],
+    "output_shape": [
+      "batch",
+      4,
+      512,
+      512
+    ],
+    "onnxruntime_version": "1.32.0",
+    "fp32_size_mb": 22.9774,
+    "int8_size_mb": 9.5332,
+    "size_reduction_percent": 58.51,
+    "sha256": "87d26676e430d76ed6e5a1627994b41a59f68afafa8d4f107f02c57d2715aeb8",
+    "smoke_test": "passed"
+  },
+  "int8_graph_operator_counts": {
+    "DequantizeLinear": 271,
+    "QuantizeLinear": 137,
+    "Conv": 71,
+    "HardSigmoid": 28,
+    "Mul": 36,
+    "Relu": 27,
+    "Add": 18,
+    "GlobalAveragePool": 8,
+    "ConvTranspose": 5,
+    "Concat": 4,
+    "Shape": 8,
+    "Reshape": 16,
+    "InstanceNormalization": 8
+  },
+  "calibration_input_stats": {
+    "shapes": [
+      [
+        4,
+        512,
+        512
+      ]
+    ],
+    "dtypes": [
+      "float32"
+    ],
+    "all_finite": true,
+    "min": [
+      -1.4628690481185913,
+      -1.4828981161117554,
+      -1.4387446641921997,
+      -1.9995049238204956
+    ],
+    "max": [
+      17.557600021362305,
+      14.968903541564941,
+      8.732500076293945,
+      13.83219051361084
+    ],
+    "mean": [
+      0.02664367082095354,
+      -0.07918912033349279,
+      -0.2175690125482418,
+      -0.0889450326778112
+    ]
+  },
+  "validation_input_stats": {
+    "shapes": [
+      [
+        4,
+        512,
+        512
+      ]
+    ],
+    "dtypes": [
+      "float32"
+    ],
+    "all_finite": true,
+    "min": [
+      -1.4628690481185913,
+      -1.4828981161117554,
+      -1.4387446641921997,
+      -1.9995049238204956
+    ],
+    "max": [
+      10.459175109863281,
+      11.439600944519043,
+      14.404875755310059,
+      16.576068878173828
+    ],
+    "mean": [
+      0.032862878416091534,
+      -0.08461152838382847,
+      -0.2219188340542582,
+      -0.11388087552716211
+    ]
+  },
+  "band_order": [
+    "B02",
+    "B03",
+    "B04",
+    "B08"
+  ],
+  "preprocessing_comparison": {
+    "samples": 50,
+    "max_absolute_error": 0.0,
+    "mean_absolute_error_across_images": 0.0,
+    "allclose_count": 50,
+    "prediction_agreement_mean": 1.0,
+    "prediction_agreement_min": 1.0
+  },
+  "note": "Diagnostic only. No test data used. No model modified."
+}

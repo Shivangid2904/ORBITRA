@@ -1,0 +1,13 @@
+{
+    "evaluation": "Stage 2 four-class segmentation test",
+    "metrics": {
+        "mean_iou": 0.6902,
+        "pixel_accuracy": 0.8835,
+        "per_class_iou": {
+            "clear": 0.8723,
+            "thick_cloud": 0.8423,
+            "thin_cloud": 0.4638,
+            "cloud_shadow": 0.5824
+        }
+    }
+}

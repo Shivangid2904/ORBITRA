@@ -1,0 +1,260 @@
+{
+  "observations_checked": 612,
+  "all_sample_ids_unique": true,
+  "all_zero_count": 609,
+  "nonzero_offset_count": 3,
+  "missing_metadata_count": 0,
+  "unparsed_metadata_count": 0,
+  "offset_value_distribution": {
+    "0.0": 609,
+    "-1000.0": 3
+  },
+  "nonzero_samples": [
+    {
+      "sample_id": "ROI_12166__20220826T215101_20220826T215101_T15XWK",
+      "parsed_metadata": "-1000",
+      "nonzero_values": "[-1000.0]"
+    },
+    {
+      "sample_id": "ROI_13600__20220309T064721_20220309T064721_T43WFU",
+      "parsed_metadata": "-1000",
+      "nonzero_values": "[-1000.0]"
+    },
+    {
+      "sample_id": "ROI_15885__20220422T053639_20220422T053636_T47WNV",
+      "parsed_metadata": "-1000",
+      "nonzero_values": "[-1000.0]"
+    }
+  ],
+  "raw_tiff_inspections": [
+    {
+      "sample_id": "ROI_12166__20220826T215101_20220826T215101_T15XWK",
+      "shape": [
+        13,
+        2048,
+        2048
+      ],
+      "dtype": "uint16",
+      "band_statistics": {
+        "band_01": {
+          "min": 1736,
+          "median": 6392.0,
+          "max": 10220
+        },
+        "band_02": {
+          "min": 540,
+          "median": 6264.0,
+          "max": 13796
+        },
+        "band_03": {
+          "min": 772,
+          "median": 5580.0,
+          "max": 14556
+        },
+        "band_04": {
+          "min": 492,
+          "median": 5972.0,
+          "max": 17144
+        },
+        "band_05": {
+          "min": 344,
+          "median": 5976.0,
+          "max": 15088
+        },
+        "band_06": {
+          "min": 168,
+          "median": 5980.0,
+          "max": 15108
+        },
+        "band_07": {
+          "min": 308,
+          "median": 5832.0,
+          "max": 14940
+        },
+        "band_08": {
+          "min": 256,
+          "median": 5332.0,
+          "max": 15072
+        },
+        "band_09": {
+          "min": 232,
+          "median": 5592.0,
+          "max": 14448
+        },
+        "band_10": {
+          "min": 112,
+          "median": 1900.0,
+          "max": 4876
+        },
+        "band_11": {
+          "min": 4,
+          "median": 68.0,
+          "max": 364
+        },
+        "band_12": {
+          "min": 28,
+          "median": 224.0,
+          "max": 4376
+        },
+        "band_13": {
+          "min": 12,
+          "median": 200.0,
+          "max": 3468
+        }
+      }
+    },
+    {
+      "sample_id": "ROI_13600__20220309T064721_20220309T064721_T43WFU",
+      "shape": [
+        13,
+        2048,
+        2048
+      ],
+      "dtype": "uint16",
+      "band_statistics": {
+        "band_01": {
+          "min": 6020,
+          "median": 8152.0,
+          "max": 10644
+        },
+        "band_02": {
+          "min": 3824,
+          "median": 7852.0,
+          "max": 15084
+        },
+        "band_03": {
+          "min": 3136,
+          "median": 6968.0,
+          "max": 15680
+        },
+        "band_04": {
+          "min": 2492,
+          "median": 7664.0,
+          "max": 19816
+        },
+        "band_05": {
+          "min": 2136,
+          "median": 7916.0,
+          "max": 19848
+        },
+        "band_06": {
+          "min": 1792,
+          "median": 7932.0,
+          "max": 19960
+        },
+        "band_07": {
+          "min": 1708,
+          "median": 7912.0,
+          "max": 21052
+        },
+        "band_08": {
+          "min": 1604,
+          "median": 7572.0,
+          "max": 21716
+        },
+        "band_09": {
+          "min": 1344,
+          "median": 7772.0,
+          "max": 20528
+        },
+        "band_10": {
+          "min": 928,
+          "median": 4348.0,
+          "max": 9336
+        },
+        "band_11": {
+          "min": 32,
+          "median": 72.0,
+          "max": 132
+        },
+        "band_12": {
+          "min": 136,
+          "median": 1340.0,
+          "max": 4448
+        },
+        "band_13": {
+          "min": 108,
+          "median": 1424.0,
+          "max": 4824
+        }
+      }
+    },
+    {
+      "sample_id": "ROI_15885__20220422T053639_20220422T053636_T47WNV",
+      "shape": [
+        13,
+        2048,
+        2048
+      ],
+      "dtype": "uint16",
+      "band_statistics": {
+        "band_01": {
+          "min": 4276,
+          "median": 6384.0,
+          "max": 7716
+        },
+        "band_02": {
+          "min": 2896,
+          "median": 6272.0,
+          "max": 9540
+        },
+        "band_03": {
+          "min": 2400,
+          "median": 5764.0,
+          "max": 9504
+        },
+        "band_04": {
+          "min": 2100,
+          "median": 6308.0,
+          "max": 11404
+        },
+        "band_05": {
+          "min": 1984,
+          "median": 6400.0,
+          "max": 11016
+        },
+        "band_06": {
+          "min": 1948,
+          "median": 6476.0,
+          "max": 11352
+        },
+        "band_07": {
+          "min": 1916,
+          "median": 6464.0,
+          "max": 11248
+        },
+        "band_08": {
+          "min": 1528,
+          "median": 6224.0,
+          "max": 11588
+        },
+        "band_09": {
+          "min": 1648,
+          "median": 6436.0,
+          "max": 11196
+        },
+        "band_10": {
+          "min": 1356,
+          "median": 3068.0,
+          "max": 4288
+        },
+        "band_11": {
+          "min": 40,
+          "median": 56.0,
+          "max": 84
+        },
+        "band_12": {
+          "min": 340,
+          "median": 792.0,
+          "max": 1620
+        },
+        "band_13": {
+          "min": 280,
+          "median": 780.0,
+          "max": 1424
+        }
+      }
+    }
+  ],
+  "radiometric_correction_applied": false
+}
