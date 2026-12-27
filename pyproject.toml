@@ -28,6 +28,12 @@ dev = [
     # Task 2.2 training stack
     "pyyaml>=6.0",
     "mlflow>=3.0,<4",
+    # Stage 4 API testing
+    "httpx>=0.27,<1",
+]
+api = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
 ]
 
 [tool.setuptools.packages.find]

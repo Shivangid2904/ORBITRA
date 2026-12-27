@@ -45,7 +45,7 @@ Official **four-stage, ten-week** roadmap reflecting verified project progress:
 |---|---|---|
 | 3.1 | Radiometric offset audit (`AUDIT-RAD1`) | **Completed (2026-12-27)** |
 | 3.2 | Full-resolution validation & test audits/tiling | **Completed** (`1,767` val / `2,335` test tiles) |
-| 3.3 | Downlink simulator core (original TACO payload bytes) | **Completed** (code pending consolidation into `src/triage/`) |
+| 3.3 | Downlink simulator core (original TACO payload bytes) | **Completed** (`src/triage/ranking.py`, `src/triage/simulator.py`) |
 | 3.4 | FIFO policy | **Completed** |
 | 3.5 | Random policy (30 seeds) | **Completed** |
 | 3.6 | Brightness policy | **Completed** |
@@ -70,6 +70,8 @@ Official **four-stage, ten-week** roadmap reflecting verified project progress:
 | 4.10 | Docker packaging | **Planned / not started** |
 | 4.11 | Final documentation | **Planned / not started** |
 | 4.12 | Demonstration and presentation | **Planned / not started** |
+
+**Implementation plan:** [`docs/STAGE4_TECHNICAL_IMPLEMENTATION_PLAN.md`](STAGE4_TECHNICAL_IMPLEMENTATION_PLAN.md) — detailed backend/frontend architecture, API contracts, milestones M1–M7, and acceptance criteria. Planning only; no code started.
 
 ---
 
