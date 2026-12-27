@@ -29,6 +29,12 @@ U-Net delivered more Clear pixels than s2cloudless at all four test budgets. Pai
 
 *Values represent the percentage of all ground-truth Clear pixels delivered within each byte budget.*
 
+![Held-out test downlink results](reports/figures/test_downlink_chart.png)
+
+*Full-resolution held-out test split (1,060 observations, 280 ROIs, 583,545,975 valid pixels, 3,452,391,979 original payload bytes).*
+
+All-Clear ranks observations by `valid pixels / original payload bytes`, treating every valid pixel as useful. Oracle Greedy ranks by ground-truth Clear pixels per byte. It is a non-deployable reference, not an exact 0/1 knapsack solution. A separate fractional-knapsack upper bound was calculated.
+
 ## The Problem
 
 Earth-observation satellites can acquire more imagery than they can transmit. Cloud-covered scenes consume downlink capacity while offering less usable optical imagery.
@@ -77,19 +83,7 @@ The simulator skips an observation that does not fit the remaining budget and co
 
 ### Held-out test: Downlink performance
 
-The test set contains 1,060 observations across 280 ROIs, with 583,545,975 valid pixels and 3,452,391,979 original payload bytes.
-
-| Strategy | 10% | 25% | 50% | 75% |
-|---|---:|---:|---:|---:|
-| Oracle Greedy | 18.67% | 43.05% | 78.04% | 96.63% |
-| **U-Net FP32** | **18.23%** | **42.36%** | **76.19%** | **94.85%** |
-| s2cloudless | 16.66% | 40.06% | 72.61% | 92.04% |
-| Brightness | 13.01% | 33.91% | 65.07% | 82.33% |
-| Random (30-seed mean) | 9.99% | 25.02% | 49.96% | 74.87% |
-| All-Clear | 9.72% | 22.44% | 49.90% | 75.00% |
-| FIFO | 9.04% | 23.81% | 47.66% | 70.78% |
-
-All-Clear ranks observations by `valid pixels / original payload bytes`, treating every valid pixel as useful. Oracle Greedy ranks by ground-truth Clear pixels per byte. It is a non-deployable reference, not an exact 0/1 knapsack solution. A separate fractional-knapsack upper bound was calculated.
+The held-out test table and chart are shown under [Key Result](#key-result) above (1,060 observations across 280 ROIs, 583,545,975 valid pixels, 3,452,391,979 original payload bytes).
 
 ### Test statistical analysis
 
@@ -117,7 +111,7 @@ Values are percentages of all validation ground-truth Clear pixels delivered.
 
 ![Validation Clear pixels delivered vs downlink budget](reports/figures/downlink_clear_pixels_vs_budget.png)
 
-*Full-resolution validation split (612 observations, 262.1M ground-truth Clear pixels). This figure presents validation results, not held-out test results. No separate held-out test downlink chart PNG is currently included.*
+*Full-resolution validation split (612 observations, 262.1M ground-truth Clear pixels). This figure presents validation results, not held-out test results.*
 
 **Validation ROI-cluster bootstrap:** U-Net versus s2cloudless, 184 ROI clusters and 1,000 resamples.
 
