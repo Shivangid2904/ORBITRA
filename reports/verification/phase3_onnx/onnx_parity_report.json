@@ -1,0 +1,87 @@
+{
+  "checkpoint": "artifacts\\checkpoints\\best.pt",
+  "onnx_model": "artifacts\\onnx\\orbitra_fp32.onnx",
+  "scenes": [
+    {
+      "sample_id": "ROI_08971__20180109T101401_20180109T101536_T33UWV",
+      "shape_hw": [
+        512,
+        512
+      ],
+      "tile_count": 1,
+      "valid_pixels": 259081,
+      "max_abs_logit_diff": 3.409385681152344e-05,
+      "mean_abs_logit_diff": 4.667939265345922e-06,
+      "mismatched_pixels": 0,
+      "mismatched_percent": 0.0,
+      "per_class_abs_count_diff": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "pytorch_clear_pixels": 83759,
+      "onnx_clear_pixels": 83759,
+      "extracted_onnx_clear_pixels": 83759,
+      "reference_csv_clear_pixels": 83759,
+      "onnx_vs_ref_clear_diff": 0
+    },
+    {
+      "sample_id": "ROI_01024__20180109T125029_20180109T125027_T26SMH",
+      "shape_hw": [
+        512,
+        512
+      ],
+      "tile_count": 1,
+      "valid_pixels": 259081,
+      "max_abs_logit_diff": 7.43865966796875e-05,
+      "mean_abs_logit_diff": 1.098156462830957e-05,
+      "mismatched_pixels": 0,
+      "mismatched_percent": 0.0,
+      "per_class_abs_count_diff": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "pytorch_clear_pixels": 232697,
+      "onnx_clear_pixels": 232697,
+      "extracted_onnx_clear_pixels": 232697,
+      "reference_csv_clear_pixels": 232697,
+      "onnx_vs_ref_clear_diff": 0
+    },
+    {
+      "sample_id": "ROI_13071__20171219T095409_20171219T095410_T33SVB",
+      "shape_hw": [
+        2048,
+        2048
+      ],
+      "tile_count": 16,
+      "valid_pixels": 4000000,
+      "max_abs_logit_diff": 9.584426879882812e-05,
+      "mean_abs_logit_diff": 8.97629266205513e-06,
+      "mismatched_pixels": 3,
+      "mismatched_percent": 7.5e-05,
+      "per_class_abs_count_diff": {
+        "0": 3,
+        "1": 0,
+        "2": 3,
+        "3": 0
+      },
+      "pytorch_clear_pixels": 3396683,
+      "onnx_clear_pixels": 3396686,
+      "extracted_onnx_clear_pixels": 3396686,
+      "reference_csv_clear_pixels": 3396687,
+      "onnx_vs_ref_clear_diff": -1
+    }
+  ],
+  "dynamic_batch_2": {
+    "output_shape": [
+      2,
+      4,
+      512,
+      512
+    ],
+    "max_abs_logit_diff": 3.33636999130249e-05
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "s2cloudless_version": "1.7.3",
+  "config": {
+    "threshold": 0.4,
+    "all_bands": false,
+    "average_over": 1,
+    "dilation_size": 1
+  },
+  "scenes": [
+    {
+      "sample_id": "ROI_08971__20180109T101401_20180109T101536_T33UWV",
+      "shape_hw": [
+        512,
+        512
+      ],
+      "tile_count": 1,
+      "valid_pixels": 259081,
+      "ext_clear_pixels": 0,
+      "ref_clear_pixels": 0,
+      "clear_pixel_diff": 0,
+      "ext_prob_mean": 0.9993422627449036,
+      "ref_prob_mean": 0.9993422627449036,
+      "prob_mean_diff": 0.0,
+      "ext_prob_max": 0.9999635815620422,
+      "ref_prob_max": 0.9999635815620422,
+      "prob_max_diff": 0.0,
+      "inference_seconds": 1.6365839000791311
+    },
+    {
+      "sample_id": "ROI_01024__20180109T125029_20180109T125027_T26SMH",
+      "shape_hw": [
+        512,
+        512
+      ],
+      "tile_count": 1,
+      "valid_pixels": 259081,
+      "ext_clear_pixels": 224011,
+      "ref_clear_pixels": 224011,
+      "clear_pixel_diff": 0,
+      "ext_prob_mean": 0.17384764552116394,
+      "ref_prob_mean": 0.1738476455211639,
+      "prob_mean_diff": 2.7755575615628914e-17,
+      "ext_prob_max": 0.9988771080970764,
+      "ref_prob_max": 0.9988771080970764,
+      "prob_max_diff": 0.0,
+      "inference_seconds": 2.6667390998918563
+    }
+  ]
+}
