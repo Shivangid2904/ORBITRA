@@ -1,6 +1,13 @@
 # ORBITRA — Stage 4 Technical Implementation Plan
 
-**Status:** Planning document — no implementation has started.
+**Status:** Backend Milestones **M1–M3 implemented and verified**; frontend Milestones M4–M6 and packaging/E2E M7 pending.
+**Implementation notes (M1–M3):**
+- `GET /api/observations` and `GET /api/observations/{id}` strictly exclude `gt_clear_pixels`, `invalid_pixels`, and evaluation TP/FP/FN counts (enforced via column stripping + `extra="forbid"`).
+- `GET /api/results/{validation,test,comparison}` return `source: "archived"` from verified CSV/JSON files and never mix validation and held-out test splits.
+- `GET /api/experiments` and `GET /api/experiments/{experiment_id}` expose verified experiment metadata derived strictly from existing report files.
+- `GET /api/strategies` distinguishes operational strategies (`fifo`, `random`, `brightness`, `s2cloudless`, `unet_fp32`), research references (`all_clear`, `oracle_greedy`), and theoretical bounds (`fractional_upper_bound`, non-executable).
+- `POST /api/simulations` wraps `src.triage.simulator.run_downlink_simulation` directly (`source: "live"`), isolates GT evaluation metrics inside `evaluation` (`evaluation_only: true`), and reproduces archived validation and held-out test deterministic results and 30-seed Random means exactly.
+- `GET /api/models/status` is metadata-only (never loads ONNX binaries) and marks static INT8 as `rejected` / `deployable: false`.
 **Scope:** FastAPI backend + React/TypeScript/Vite "Mission Console" frontend exposing the completed Stage 1–3 research artifacts.
 **Ground rules inherited from Stages 1–3:** research modules in `src/` are frozen contracts; `reports/` and `artifacts/` are read-only evidence; ground truth is never used for predictive ranking; historical results are loaded from files, never re-entered.
 

@@ -240,6 +240,17 @@ class ObservationCatalog:
             "test": len(self._tables.get("test", ())),
         }
 
+    def get_table(self, split: SplitName) -> pd.DataFrame:
+        """Return a copy of the internal merged split table for server-side simulation only.
+
+        NEVER expose this DataFrame directly from list/detail endpoints — it
+        contains ``gt_clear_pixels`` strictly for simulator evaluation and
+        Oracle reference calculations.
+        """
+        if split not in self._tables:
+            raise KeyError(f"split not loaded: {split!r}")
+        return self._tables[split].copy()
+
     def list_observations(
         self,
         *,

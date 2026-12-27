@@ -63,15 +63,15 @@ Official **four-stage, ten-week** roadmap reflecting verified project progress:
 
 | # | Task | Status |
 |---|---|---|
-| 4.1 | FastAPI backend (`src/api/`) | **Planned / not started** |
+| 4.1 | FastAPI backend (`src/api/`) | **Completed (M1–M3)** — observation catalog, archived results, experiments, strategy catalogue, live simulator (`POST /api/simulations`), and metadata-only model status. Optional live ONNX scene inference deferred. |
 | 4.2 | React + TypeScript + Vite frontend scaffold | **Planned / not started** |
 | 4.3–4.8 | Six Mission Console pages | **Planned / not started** |
-| 4.9 | End-to-end API/UI testing | **Planned / not started** |
+| 4.9 | End-to-end API/UI testing | **In progress** (backend API tests complete; UI/E2E pending) |
 | 4.10 | Docker packaging | **Planned / not started** |
 | 4.11 | Final documentation | **Planned / not started** |
 | 4.12 | Demonstration and presentation | **Planned / not started** |
 
-**Implementation plan:** [`docs/STAGE4_TECHNICAL_IMPLEMENTATION_PLAN.md`](STAGE4_TECHNICAL_IMPLEMENTATION_PLAN.md) — detailed backend/frontend architecture, API contracts, milestones M1–M7, and acceptance criteria. Planning only; no code started.
+**Implementation plan:** [`docs/STAGE4_TECHNICAL_IMPLEMENTATION_PLAN.md`](STAGE4_TECHNICAL_IMPLEMENTATION_PLAN.md) — backend Milestones M1–M3 completed; frontend Milestones M4–M6 and packaging/E2E M7 pending.
 
 ---
 
