@@ -7,13 +7,15 @@
 [![ONNX](https://img.shields.io/badge/Model-ONNX%20FP32-purple.svg)](https://onnxruntime.ai/)
 [![Research](https://img.shields.io/badge/Research-Stage%203-success.svg)](#project-status)
 
+**Live demo:** [ORBITRA — Satellite Image Triage](https://orbitra-satellite.netlify.app/)
+
 An offline research simulation testing whether AI-based cloud segmentation can improve the delivery of useful Sentinel-2 imagery under constrained downlink bandwidth.
 
 ## Key Result
 
 **On 1,060 held-out test observations, U-Net ranking delivered 76.19% of all ground-truth Clear pixels using 50% of the payload bytes, against 72.61% for s2cloudless and 47.66% for FIFO.**
 
-U-Net delivered more Clear pixels than s2cloudless at all four test budgets. Paired ROI-cluster bootstrap intervals excluded zero at every budget.
+U-Net delivered more Clear pixels than s2cloudless at all four test budgets. Paired ROI-cluster bootstrap intervals excluded zero at every budget. Note that U-Net uses 4 spectral bands (`B02`, `B03`, `B04`, `B08`), while the `s2cloudless` baseline uses 10 bands.
 
 **Held-out test downlink results**
 
@@ -217,6 +219,12 @@ npm run build
 
 Note: The web application provides metadata-focused observation exploration and live byte-budget downlink simulation. Raw TACO GeoTIFF previews, live ONNX scene inference, Docker packaging, and real satellite telemetry are not included.
 
+## Deployment
+
+- **Frontend:** Hosted on Netlify at [https://orbitra-satellite.netlify.app/](https://orbitra-satellite.netlify.app/), built from `frontend/` with Vite (`npm run build` → `dist/`) and pointed at the backend via `VITE_API_BASE_URL`.
+- **Backend:** FastAPI service hosted on Render's free tier (`requirements-api.txt`, `uvicorn src.api.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`, CORS configured via `ORBITRA_CORS_ORIGINS`).
+- **Data & limitations:** The API serves archived Stage 2/3 research reports tracked in this repository and runs deterministic byte-budget downlink simulations from those tables. On Render's free tier, expect a **~30–60 second cold-start delay** after inactivity before the API wakes and responds. Validation `roi_id` metadata is unavailable in production because the local-only `sample.parquet` file is not committed to Git. Live ONNX model weights are not loaded by the API (`loaded=false`), and raw satellite imagery previews are not served.
+
 ## Project Status
 
 | Stage | Focus | Status |
@@ -224,7 +232,7 @@ Note: The web application provides metadata-focused observation exploration and 
 | 1 | Dataset and feasibility | Completed |
 | 2 | Model development and optimisation | Core completed; INT8 investigated and rejected |
 | 3 | Downlink intelligence and evaluation | Research evaluations & modular `src/` extraction completed |
-| 4 | Backend, frontend and demonstration | FastAPI backend (M1–M3) and React + TypeScript frontend (M4–M6) implemented locally; Docker packaging & live browser screenshot QA pending |
+| 4 | Backend, frontend and demonstration | Deployed (Netlify frontend + Render free-tier FastAPI backend); Docker packaging & automated browser QA pending |
 
 Core Stage 2–3 research modules (tiling, manifest loading, shared FP32 ONNX inference, Brightness and optional `s2cloudless` baselines, ranking, downlink simulator, bootstraps, and FP32 ONNX export) have been extracted into `src/` and covered by automated unit and regression tests. One-off exploratory analyses (INT8 investigations, radiometric offset audit, Kaggle session backups) remain preserved in `notebooks/ORBITRA_Research_Experiments.ipynb`.
 
