@@ -1,0 +1,10 @@
+# Lean runtime dependencies for the ORBITRA Stage 4 FastAPI backend on Render.
+# Excludes training/ML/geospatial packages (torch, torchvision, onnx, onnxruntime,
+# mlflow, pytest, taco-eo) that are not imported by the API at runtime.
+# Requires Python >=3.10.
+
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+pydantic>=2.7,<3
+pandas>=2.2,<3
+numpy>=2.0,<3
