@@ -188,6 +188,35 @@ pytest
 
 On preconfigured CUDA environments, avoid replacing the installed CUDA-enabled PyTorch build.
 
+### Running the Stage 4 Web Application
+
+Start the FastAPI backend:
+
+```powershell
+.venv\Scripts\python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Start the React + TypeScript frontend in a second terminal (`--strictPort` prevents silently switching away from port `5173`):
+
+```powershell
+cd frontend
+npm install
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open `http://127.0.0.1:5173`. Optional environment variable in `frontend/.env.example`: `VITE_API_BASE_URL` (leave blank during local dev to use the Vite `/api` proxy to `http://127.0.0.1:8000`).
+
+Run frontend checks:
+
+```powershell
+cd frontend
+npm test
+npx tsc --noEmit
+npm run build
+```
+
+Note: The web application provides metadata-focused observation exploration and live byte-budget downlink simulation. Raw TACO GeoTIFF previews, live ONNX scene inference, Docker packaging, and real satellite telemetry are not included.
+
 ## Project Status
 
 | Stage | Focus | Status |
@@ -195,7 +224,7 @@ On preconfigured CUDA environments, avoid replacing the installed CUDA-enabled P
 | 1 | Dataset and feasibility | Completed |
 | 2 | Model development and optimisation | Core completed; INT8 investigated and rejected |
 | 3 | Downlink intelligence and evaluation | Research evaluations & modular `src/` extraction completed |
-| 4 | Backend, frontend and demonstration | Planned |
+| 4 | Backend, frontend and demonstration | FastAPI backend (M1–M3) and React + TypeScript frontend (M4–M6) implemented locally; Docker packaging & live browser screenshot QA pending |
 
 Core Stage 2–3 research modules (tiling, manifest loading, shared FP32 ONNX inference, Brightness and optional `s2cloudless` baselines, ranking, downlink simulator, bootstraps, and FP32 ONNX export) have been extracted into `src/` and covered by automated unit and regression tests. One-off exploratory analyses (INT8 investigations, radiometric offset audit, Kaggle session backups) remain preserved in `notebooks/ORBITRA_Research_Experiments.ipynb`.
 

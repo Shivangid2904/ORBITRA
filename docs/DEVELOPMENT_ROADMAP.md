@@ -4,7 +4,7 @@ Official **four-stage, ten-week** roadmap reflecting verified project progress:
 - **Stage 1:** Completed.
 - **Stage 2:** Core model training, four-class evaluation, and FP32 ONNX export completed. Static INT8 quantisation investigated and rejected (no deployable INT8 model).
 - **Stage 3:** Research computations, held-out test evaluation, report archival (`reports/`), and core `src/` modular extraction completed.
-- **Stage 4:** Planned / not started.
+- **Stage 4:** FastAPI backend (M1–M3) and React + TypeScript + Vite frontend (M4–M6) implemented locally. Docker packaging and live Chrome screenshot QA remain pending.
 
 ---
 
@@ -64,14 +64,14 @@ Official **four-stage, ten-week** roadmap reflecting verified project progress:
 | # | Task | Status |
 |---|---|---|
 | 4.1 | FastAPI backend (`src/api/`) | **Completed (M1–M3)** — observation catalog, archived results, experiments, strategy catalogue, live simulator (`POST /api/simulations`), and metadata-only model status. Optional live ONNX scene inference deferred. |
-| 4.2 | React + TypeScript + Vite frontend scaffold | **Planned / not started** |
-| 4.3–4.8 | Six Mission Console pages | **Planned / not started** |
-| 4.9 | End-to-end API/UI testing | **In progress** (backend API tests complete; UI/E2E pending) |
+| 4.2 | React + TypeScript + Vite frontend scaffold | **Completed** (`frontend/`, code-split production build, `node --test` unit suite) |
+| 4.3–4.8 | Six Mission Control pages | **Completed** (Overview, Observation Explorer, Triage Simulator, Strategy Comparison, Research & Model, About) |
+| 4.9 | End-to-end API/UI testing | **In progress** (112 backend tests + 5 frontend unit tests + 11/11 live proxy endpoint checks pass; Chrome DevTools screenshot QA pending) |
 | 4.10 | Docker packaging | **Planned / not started** |
-| 4.11 | Final documentation | **Planned / not started** |
-| 4.12 | Demonstration and presentation | **Planned / not started** |
+| 4.11 | Final documentation | **In progress** (`README.md`, `DEVELOPMENT_ROADMAP.md` updated) |
+| 4.12 | Demonstration and presentation | **Ready for local demo** (`http://127.0.0.1:5173`) |
 
-**Implementation plan:** [`docs/STAGE4_TECHNICAL_IMPLEMENTATION_PLAN.md`](STAGE4_TECHNICAL_IMPLEMENTATION_PLAN.md) — backend Milestones M1–M3 completed; frontend Milestones M4–M6 and packaging/E2E M7 pending.
+**Implementation plan:** [`docs/STAGE4_TECHNICAL_IMPLEMENTATION_PLAN.md`](STAGE4_TECHNICAL_IMPLEMENTATION_PLAN.md) — backend Milestones M1–M3 committed (`133c9d8`, `8c1d040`); frontend Milestones M4–M6 implemented locally (uncommitted); Docker packaging M7 pending.
 
 ---
 
