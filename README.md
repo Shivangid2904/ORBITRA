@@ -5,9 +5,11 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-ee4c2c.svg)](https://pytorch.org/)
 [![ONNX](https://img.shields.io/badge/Model-ONNX%20FP32-purple.svg)](https://onnxruntime.ai/)
-[![Research](https://img.shields.io/badge/Research-Stage%203-success.svg)](#project-status)
+[![Status](https://img.shields.io/badge/Stage%204-Deployed-success.svg)](#project-status)
 
 **Live demo:** [ORBITRA — Satellite Image Triage](https://orbitra-satellite.netlify.app/)
+
+*The first load may take 30–60 seconds while the free-tier backend wakes.*
 
 An offline research simulation testing whether AI-based cloud segmentation can improve the delivery of useful Sentinel-2 imagery under constrained downlink bandwidth.
 
@@ -223,7 +225,7 @@ Note: The web application provides metadata-focused observation exploration and 
 
 - **Frontend:** Hosted on Netlify at [https://orbitra-satellite.netlify.app/](https://orbitra-satellite.netlify.app/), built from `frontend/` with Vite (`npm run build` → `dist/`) and pointed at the backend via `VITE_API_BASE_URL`.
 - **Backend:** FastAPI service hosted on Render's free tier (`requirements-api.txt`, `uvicorn src.api.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`, CORS configured via `ORBITRA_CORS_ORIGINS`).
-- **Data & limitations:** The API serves archived Stage 2/3 research reports tracked in this repository and runs deterministic byte-budget downlink simulations from those tables. On Render's free tier, expect a **~30–60 second cold-start delay** after inactivity before the API wakes and responds. Validation `roi_id` metadata is unavailable in production because the local-only `sample.parquet` file is not committed to Git. Live ONNX model weights are not loaded by the API (`loaded=false`), and raw satellite imagery previews are not served.
+- **Data & limitations:** The API serves archived Stage 2/3 research reports tracked in this repository and runs deterministic byte-budget downlink simulations from those tables. On Render's free tier, expect a **~30–60 second cold-start delay** after inactivity before the API wakes and responds. The hosted demo does not run live model inference or show satellite images. Some validation metadata is available only locally.
 
 ## Project Status
 
